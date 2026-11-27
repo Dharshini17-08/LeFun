@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Leaderboard – LeFun</title>
+  
+  <!-- Bootstrap 5 CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <!-- Font Awesome 6 Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <!-- Core Design System -->
+  <link rel="stylesheet" href="../assets/css/main.css">
+  <link rel="stylesheet" href="../assets/css/dashboard.css">
+  
+  <style>
+    .podium-container {
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      gap: 1.5rem;
+      margin: 2.5rem 0 3rem;
+    }
+    .podium-item {
+      text-align: center;
+      width: 160px;
+    }
+    .podium-item-1 { order: 2; }
+    .podium-item-2 { order: 1; }
+    .podium-item-3 { order: 3; }
+    .podium-step {
+      background: linear-gradient(180deg, #EDE4FF 0%, #D8C7F8 100%);
+      border-radius: var(--radius-md) var(--radius-md) 0 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-heading);
+      font-weight: 800;
+      color: var(--color-deep-purple);
+      box-shadow: var(--shadow-sm);
+    }
+    .podium-step-1 { height: 130px; background: linear-gradient(180deg, #FEF08A 0%, #FDE047 100%); font-size: 2.2rem; }
+    .podium-step-2 { height: 95px; background: linear-gradient(180deg, #F1F5F9 0%, #E2E8F0 100%); font-size: 1.8rem; }
+    .podium-step-3 { height: 75px; background: linear-gradient(180deg, #FED7AA 0%, #FDBA74 100%); font-size: 1.6rem; }
+    .podium-avatar {
+      width: 72px;
+      height: 72px;
+      border-radius: 50%;
+      border: 3px solid #7135E8;
+      margin-bottom: 0.5rem;
+    }
+  </style>
+</head>
+<body>
+
+  <div id="toast-container"></div>
+
+  <div class="app-layout">
+    <!-- SIDEBAR -->
+    <aside class="app-sidebar">
+      <div class="sidebar-header">
+        <a href="dashboard.html" class="sidebar-brand">
+          <img src="../assets/images/logo-white.svg" alt="LeFun Logo">
+        </a>
+        <button class="sidebar-close-btn"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+
+      <div class="sidebar-menu-wrapper">
+        <div class="sidebar-section-title">Main Menu</div>
+        <ul class="sidebar-nav">
+          <li class="sidebar-nav-item"><a href="dashboard.html" class="nav-link"><i class="fa-solid fa-house"></i><span>Dashboard</span></a></li>
+          <li class="sidebar-nav-item"><a href="my-learning.html" class="nav-link"><i class="fa-solid fa-book-open"></i><span>My Learning</span></a></li>
+          <li class="sidebar-nav-item"><a href="quizzes.html" class="nav-link"><i class="fa-solid fa-circle-question"></i><span>Quizzes</span></a></li>
+          <li class="sidebar-nav-item"><a href="achievements.html" class="nav-link"><i class="fa-solid fa-award"></i><span>Achievements</span></a></li>
+          <li class="sidebar-nav-item"><a href="leaderboard.html" class="nav-link active"><i class="fa-solid fa-trophy"></i><span>Leaderboard</span></a></li>
+          <li class="sidebar-nav-item"><a href="../competitions/index.html" class="nav-link"><i class="fa-solid fa-flag-checkered"></i><span>Competitions</span></a></li>
+        </ul>
+        <div class="sidebar-section-title">Preferences</div>
+        <ul class="sidebar-nav">
+          <li class="sidebar-nav-item"><a href="settings.html" class="nav-link"><i class="fa-solid fa-gear"></i><span>Settings</span></a></li>
+          <li class="sidebar-nav-item"><a href="../index.html" class="nav-link"><i class="fa-solid fa-globe"></i><span>Public Site</span></a></li>
+        </ul>
+      </div>
+
+      <div class="sidebar-footer">
+        <div class="user-mini-card">
+          <img src="../assets/images/avatar-student.svg" alt="Avatar" class="user-mini-avatar">
+          <div class="user-mini-info">
+            <div class="user-mini-name">Alex Morgan</div>
+            <div class="user-mini-role">Student • Class 8</div>
+          </div>
+          <button class="user-mini-logout" onclick="App.logoutUser()"><i class="fa-solid fa-right-from-bracket"></i></button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- MAIN APP CONTENT -->
+    <div class="app-main">
+      <header class="app-topbar">
+        <div class="topbar-left">
+          <button class="sidebar-toggle-btn"><i class="fa-solid fa-bars"></i></button>
+          <div class="topbar-search-box">
+            <i class="fa-solid fa-magnifying-glass"></i>
+            <input type="text" class="topbar-search-input" placeholder="Search student or school...">
+          </div>
+        </div>
+        <div class="topbar-right">
+          <div class="user-profile-chip">
+            <img src="../assets/images/avatar-student.svg" alt="Profile">
+            <div class="user-profile-chip-info">
+              <span class="user-profile-chip-name">Alex Morgan</span>
+              <span class="user-profile-chip-sub">STUDENT • Class 8</span>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <main class="app-content">
+        <!-- Breadcrumb -->
+        <ul class="breadcrumb-custom">
+          <li><a href="dashboard.html">Dashboard</a></li>
+          <li class="separator"><i class="fa-solid fa-chevron-right"></i></li>
+          <li>Leaderboard</li>
+        </ul>
+
+        <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
+          <div>
+            <h2 class="fw-bold text-dark mb-1">Rankings & Hall of Fame</h2>
+            <p class="text-muted small mb-0">Celebrate top student performers and champion schools across India.</p>
+          </div>
+          <div class="d-flex align-items-center gap-2">
+            <select class="form-select form-select-sm" style="width: 130px;">
+              <option>Class 5</option>
+              <option>Class 6</option>
+              <option>Class 7</option>
+              <option selected>Class 8</option>
+              <option>Class 9</option>
+            </select>
+            <select class="form-select form-select-sm" style="width: 140px;">
+              <option selected>This Month</option>
+              <option>All Time</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Leaderboard Main Tabs -->
+        <ul class="nav nav-pills-auth mb-4" role="tablist">
+          <li class="nav-item flex-1" style="flex: 1;">
+            <button class="nav-link active w-100" data-bs-toggle="pill" data-bs-target="#studentLeaderboardTab">
+              <i class="fa-solid fa-user-graduate me-1"></i> Student Leaderboard
+            </button>
+          </li>
+          <li class="nav-item flex-1" style="flex: 1;">
+            <button class="nav-link w-100" data-bs-toggle="pill" data-bs-target="#schoolLeaderboardTab">
+              <i class="fa-solid fa-school me-1"></i> School Leaderboard
+            </button>
+          </li>
+        </ul>
+
+        <div class="tab-content">
+          <!-- STUDENT TAB -->
+          <div class="tab-pane fade show active" id="studentLeaderboardTab">
+            <!-- Top 3 Podium -->
+            <div class="podium-container">
+              <!-- Rank 2 -->
+              <div class="podium-item podium-item-2">
+                <img src="../assets/images/medal-silver.svg" alt="Rank 2" style="width: 34px; margin-bottom: 4px;">
+                <div><img src="../assets/images/avatar-student.svg" alt="Rank 2" class="podium-avatar"></div>
+                <div class="fw-bold text-dark small">Aarav Patel</div>
+                <div class="small text-muted" style="font-size:0.75rem;">2,190 XP</div>
+                <div class="podium-step podium-step-2 mt-2">2</div>
+              </div>
+
+              <!-- Rank 1 -->
+              <div class="podium-item podium-item-1">
+                <img src="../assets/images/medal-gold.svg" alt="Rank 1" style="width: 44px; margin-bottom: 4px;">
+                <div><img src="../assets/images/avatar-student.svg" alt="Rank 1" class="podium-avatar" style="width: 82px; height: 82px; border-color: #FFB800;"></div>
+                <div class="fw-bold text-dark">Diya Sharma</div>
+                <div class="text-warning fw-bold small">2,480 XP</div>
+                <div class="podium-step podium-step-1 mt-2">1</div>
+              </div>
+
+              <!-- Rank 3 -->
+              <div class="podium-item podium-item-3">
+                <img src="../assets/images/medal-bronze.svg" alt="Rank 3" style="width: 34px; margin-bottom: 4px;">
+                <div><img src="../assets/images/avatar-student.svg" alt="Rank 3" class="podium-avatar"></div>
+                <div class="fw-bold text-dark small">Sneha Reddy</div>
+                <div class="small text-muted" style="font-size:0.75rem;">1,940 XP</div>
+                <div class="podium-step podium-step-3 mt-2">3</div>
+              </div>
+            </div>
+
+            <!-- Full Ranked Table -->
+            <div class="card-custom">
+              <div class="table-responsive">
+                <table class="table-custom">
+                  <thead>
+                    <tr>
+                      <th style="width: 80px;">Rank</th>
+                      <th>Student</th>
+                      <th>School & City</th>
+                      <th>Streak</th>
+                      <th class="text-end">Total XP</th>
+                    </tr>
+                  </thead>
+                  <tbody id="studentRankListBody">
+                    <!-- Populated dynamically -->
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <!-- SCHOOL TAB -->
+          <div class="tab-pane fade" id="schoolLeaderboardTab">
+            <div class="card-custom">
+              <div class="d-flex align-items-center justify-content-between mb-4">
+                <div>
+                  <h4 class="fw-bold mb-1">Top Participating Schools</h4>
+                  <p class="text-muted small mb-0">Ranked by combined XP accumulated across all enrolled students.</p>
+                </div>
+                <span class="badge-custom badge-purple">48 Registered Schools</span>
+              </div>
+
+              <div class="table-responsive">
+                <table class="table-custom">
+                  <thead>
+                    <tr>
+                      <th style="width: 80px;">Rank</th>
+                      <th>School Name</th>
+                      <th>City</th>
+                      <th>Enrolled Students</th>
+                      <th class="text-end">Cumulative XP</th>
+                    </tr>
+                  </thead>
+                  <tbody id="schoolRankListBody">
+                    <!-- Populated dynamically -->
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- Scripts -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="../assets/js/data.js"></script>
+  <script src="../assets/js/storage.js"></script>
+  <script src="../assets/js/syllabus-patch.js"></script>
+  <script src="../assets/js/auth.js"></script>
+  <script src="../assets/js/app.js"></script>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', async () => {
+      AuthService.requireAuth(['student']);
+      try {
+        const resp = await fetch('http://127.0.0.1:5000/api/leaderboard');
+        const res = await resp.json();
+        if (res.success && Array.isArray(res.students)) {
+          const data = StorageService.getData();
+          res.students.forEach(dbS => {
+            const idx = data.leaderboard.findIndex(x => x.name.toLowerCase() === dbS.name.toLowerCase());
+            if (idx >= 0) { data.leaderboard[idx] = { ...data.leaderboard[idx], ...dbS }; } else { data.leaderboard.push(dbS); }
+          });
+          data.leaderboard.sort((a, b) => b.xp - a.xp);
+          data.leaderboard.forEach((item, i) => item.rank = i + 1);
+          StorageService.saveData(data);
+        }
+      } catch (e) { console.warn('Using local leaderboard'); }
+      renderLeaderboards();
+    });
+
+    function renderLeaderboards() {
+      const data = StorageService.getData();
+      const currentUser = StorageService.getCurrentUser() || {};
+
+      // Student Leaderboard
+      const stuTbody = document.getElementById('studentRankListBody');
+      const medalIcons = [
+        '../assets/images/medal-gold.svg',
+        '../assets/images/medal-silver.svg',
+        '../assets/images/medal-bronze.svg'
+      ];
+
+      stuTbody.innerHTML = data.leaderboard.map((item, idx) => {
+        const isCurrent = item.name === currentUser.fullName || item.isCurrentStudent;
+        const rankIcon = idx < 3 ? `<img src="${medalIcons[idx]}" alt="Rank" width="26">` : `<span class="fw-bold">#${item.rank}</span>`;
+
+        return `
+          <tr class="${isCurrent ? 'table-primary' : ''}">
+            <td>${rankIcon}</td>
+            <td>
+              <div class="d-flex align-items-center gap-2">
+                <img src="${item.avatar}" alt="${item.name}" width="32" height="32" class="rounded-circle border">
+                <div>
+                  <strong>${item.name}</strong> ${isCurrent ? '<span class="badge bg-purple text-primary ms-1" style="background:#EDE4FF; font-size:0.65rem;">You</span>' : ''}
+                </div>
+              </div>
+            </td>
+            <td class="text-muted">${item.school}</td>
+            <td><span class="text-danger fw-semibold"><i class="fa-solid fa-fire me-1"></i> ${item.streak || 5} Days</span></td>
+            <td class="text-end fw-bold text-primary">${item.xp.toLocaleString()} XP</td>
+          </tr>
+        `;
+      }).join('');
+
+      // School Leaderboard
+      const schTbody = document.getElementById('schoolRankListBody');
+      schTbody.innerHTML = data.schoolLeaderboard.map((sch, idx) => {
+        return `
+          <tr class="${sch.isCurrentSchool ? 'table-primary' : ''}">
+            <td><span class="fw-bold">#${sch.rank}</span></td>
+            <td>
+              <strong>${sch.school}</strong> 
+              ${sch.isCurrentSchool ? '<span class="badge bg-purple text-primary ms-1" style="background:#EDE4FF; font-size:0.65rem;">Your School</span>' : ''}
+            </td>
+            <td class="text-muted">${sch.city}</td>
+            <td><span class="badge bg-light text-dark border px-3 py-1 rounded-pill">${sch.studentsCount} Students</span></td>
+            <td class="text-end fw-bold text-primary">${sch.totalXP.toLocaleString()} XP</td>
+          </tr>
+        `;
+      }).join('');
+    }
+  </script>
+</body>
+</html>

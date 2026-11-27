@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Quiz Management – LeFun Admin Portal</title>
+  
+  <!-- Bootstrap 5 CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <!-- Font Awesome 6 Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <!-- Core Design System -->
+  <link rel="stylesheet" href="../assets/css/main.css">
+  <link rel="stylesheet" href="../assets/css/dashboard.css">
+</head>
+<body>
+
+  <div id="toast-container"></div>
+
+  <div class="app-layout">
+    <!-- ADMIN SIDEBAR -->
+    <aside class="app-sidebar">
+      <div class="sidebar-header">
+        <a href="dashboard.html" class="sidebar-brand">
+          <img src="../assets/images/logo-white.svg" alt="LeFun Logo">
+        </a>
+        <button class="sidebar-close-btn"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+
+      <div class="sidebar-menu-wrapper">
+        <div class="sidebar-section-title">Administration</div>
+        <ul class="sidebar-nav">
+          <li class="sidebar-nav-item"><a href="dashboard.html" class="nav-link"><i class="fa-solid fa-gauge-high"></i><span>Dashboard</span></a></li>
+          <li class="sidebar-nav-item"><a href="users.html" class="nav-link"><i class="fa-solid fa-users"></i><span>User Management</span></a></li>
+          <li class="sidebar-nav-item"><a href="content-approvals.html" class="nav-link"><i class="fa-solid fa-clipboard-check"></i><span>Content Approvals</span></a></li>
+          <li class="sidebar-nav-item"><a href="syllabus.html" class="nav-link"><i class="fa-solid fa-sitemap"></i><span>Syllabus & Topics</span></a></li>
+          <li class="sidebar-nav-item"><a href="quiz-management.html" class="nav-link active"><i class="fa-solid fa-circle-question"></i><span>Quiz Manager</span></a></li>
+          <li class="sidebar-nav-item"><a href="competition-management.html" class="nav-link"><i class="fa-solid fa-trophy"></i><span>Competitions</span></a></li>
+        </ul>
+
+        <div class="sidebar-section-title">Governance</div>
+        <ul class="sidebar-nav">
+          <li class="sidebar-nav-item"><a href="reports.html" class="nav-link"><i class="fa-solid fa-chart-line"></i><span>Analytics & Reports</span></a></li>
+          <li class="sidebar-nav-item"><a href="audit-logs.html" class="nav-link"><i class="fa-solid fa-shield-halved"></i><span>Audit Logs</span></a></li>
+          <li class="sidebar-nav-item"><a href="settings.html" class="nav-link"><i class="fa-solid fa-sliders"></i><span>System Settings</span></a></li>
+          <li class="sidebar-nav-item"><a href="../index.html" class="nav-link"><i class="fa-solid fa-globe"></i><span>Public Site</span></a></li>
+        </ul>
+      </div>
+
+      <div class="sidebar-footer">
+        <div class="user-mini-card">
+          <img src="../assets/images/avatar-admin.svg" alt="Avatar" class="user-mini-avatar">
+          <div class="user-mini-info">
+            <div class="user-mini-name">System Admin</div>
+            <div class="user-mini-role">Super Administrator</div>
+          </div>
+          <button class="user-mini-logout" onclick="App.logoutUser()"><i class="fa-solid fa-right-from-bracket"></i></button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- MAIN APP CONTENT -->
+    <div class="app-main">
+      <header class="app-topbar">
+        <div class="topbar-left">
+          <button class="sidebar-toggle-btn"><i class="fa-solid fa-bars"></i></button>
+          <div class="topbar-search-box">
+            <i class="fa-solid fa-magnifying-glass"></i>
+            <input type="text" class="topbar-search-input" placeholder="Search quizzes...">
+          </div>
+        </div>
+        <div class="topbar-right">
+          <button class="btn btn-purple btn-sm" onclick="openCreateQuizModal()">
+            <i class="fa-solid fa-plus me-1"></i> Create Assessment
+          </button>
+          <div class="user-profile-chip">
+            <img src="../assets/images/avatar-admin.svg" alt="Admin">
+            <div class="user-profile-chip-info">
+              <span class="user-profile-chip-name">System Admin</span>
+              <span class="user-profile-chip-sub">ADMINISTRATOR</span>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <main class="app-content">
+        <!-- Breadcrumb -->
+        <ul class="breadcrumb-custom">
+          <li><a href="dashboard.html">Admin Portal</a></li>
+          <li class="separator"><i class="fa-solid fa-chevron-right"></i></li>
+          <li>Quiz Management</li>
+        </ul>
+
+        <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
+          <div>
+            <h2 class="fw-bold text-dark mb-1">Interactive Quiz Database</h2>
+            <p class="text-muted small mb-0">Manage timed multiple choice question banks and rewards.</p>
+          </div>
+        </div>
+
+        <div class="card-custom">
+          <div class="table-responsive">
+            <table class="table-custom">
+              <thead>
+                <tr>
+                  <th>Quiz Title</th>
+                  <th>Subject</th>
+                  <th>Standard</th>
+                  <th>Questions</th>
+                  <th>Duration</th>
+                  <th>XP Reward</th>
+                  <th class="text-end">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="adminQuizTableBody">
+                <!-- Dynamically populated -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- Create Quiz Modal -->
+  <div class="modal fade" id="createQuizModal" tabindex="-1">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+      <div class="modal-content modal-content-custom">
+        <div class="modal-header modal-header-custom">
+          <h5 class="modal-title fw-bold text-dark">Create New Quiz</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <form onsubmit="saveNewQuiz(event)">
+          <div class="modal-body p-4">
+            <div class="row g-3">
+              <div class="col-md-8">
+                <label class="form-label">Quiz Title *</label>
+                <input type="text" class="form-control" id="quizModalTitle" placeholder="e.g. Chemical Bonding Mastery Test" required>
+              </div>
+              <div class="col-md-4">
+                <label class="form-label">Subject *</label>
+                <select class="form-select" id="quizModalSubject" required>
+                  <option value="Mathematics">Mathematics</option>
+                  <option value="Science" selected>Science</option>
+                  <option value="English">English</option>
+                  <option value="Social Studies">Social Studies</option>
+                </select>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label">Standard *</label>
+                <select class="form-select" id="quizModalStandard" required>
+                  <option value="Class 5">Class 5</option>
+                  <option value="Class 6">Class 6</option>
+                  <option value="Class 7">Class 7</option>
+                  <option value="Class 8" selected>Class 8</option>
+                  <option value="Class 9">Class 9</option>
+                </select>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label">Duration (Minutes) *</label>
+                <input type="number" class="form-control" id="quizModalDuration" value="5" min="1" max="60" required>
+              </div>
+
+              <!-- Question 1 Template -->
+              <div class="col-12 border-top pt-3">
+                <h6 class="fw-bold text-primary mb-2">Sample Question:</h6>
+                <input type="text" class="form-control mb-2" id="q1Text" placeholder="Enter Question text" required value="What is the chemical formula for water?">
+                <div class="row g-2">
+                  <div class="col-6"><input type="text" class="form-control form-control-sm" id="q1OptA" value="H2O" placeholder="Option A" required></div>
+                  <div class="col-6"><input type="text" class="form-control form-control-sm" id="q1OptB" value="CO2" placeholder="Option B" required></div>
+                  <div class="col-6"><input type="text" class="form-control form-control-sm" id="q1OptC" value="NaCl" placeholder="Option C" required></div>
+                  <div class="col-6"><input type="text" class="form-control form-control-sm" id="q1OptD" value="O2" placeholder="Option D" required></div>
+                </div>
+                <div class="mt-2">
+                  <label class="form-label small">Correct Answer Option:</label>
+                  <select class="form-select form-select-sm" id="q1Correct">
+                    <option value="0">Option A (H2O)</option>
+                    <option value="1">Option B</option>
+                    <option value="2">Option C</option>
+                    <option value="3">Option D</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="modal-footer modal-footer-custom">
+            <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+            <button type="submit" class="btn btn-purple">Save Quiz</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Scripts -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="../assets/js/data.js"></script>
+  <script src="../assets/js/storage.js"></script>
+  <script src="../assets/js/syllabus-patch.js"></script>
+  <script src="../assets/js/auth.js"></script>
+  <script src="../assets/js/app.js"></script>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', async () => {
+      AuthService.requireAuth(['admin']);
+      await StorageService.syncAdminQuizzes(); renderAdminQuizzes();
+    });
+
+    function renderAdminQuizzes() {
+      const quizzes = StorageService.getQuizzes();
+      const tbody = document.getElementById('adminQuizTableBody');
+
+      tbody.innerHTML = quizzes.map(q => `
+        <tr>
+          <td><strong class="text-dark">${q.title}</strong></td>
+          <td><span class="badge-custom badge-purple">${q.subject}</span></td>
+          <td>${q.standard}</td>
+          <td><span class="badge bg-light text-dark border px-2 py-1">${q.questions.length} Questions</span></td>
+          <td>${Math.round((q.durationSeconds || 300) / 60)} mins</td>
+          <td><span class="text-warning fw-bold">+${q.xpReward || 100} XP</span></td>
+          <td class="text-end">
+            <a href="../student/quiz-play.html?id=${q.id}" target="_blank" class="btn btn-sm btn-subtle-purple" title="Preview Quiz as Student">
+              <i class="fa-solid fa-play"></i>
+            </a>
+            <button class="btn btn-sm btn-outline-danger ms-1" onclick="deleteQuizItem('${q.id}')">
+              <i class="fa-solid fa-trash-can"></i>
+            </button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function openCreateQuizModal() {
+      new bootstrap.Modal(document.getElementById('createQuizModal')).show();
+    }
+
+    function saveNewQuiz(e) {
+      e.preventDefault();
+      const newQuiz = {
+        id: 'quiz_' + Date.now(),
+        title: document.getElementById('quizModalTitle').value.trim(),
+        subject: document.getElementById('quizModalSubject').value,
+        standard: document.getElementById('quizModalStandard').value,
+        durationSeconds: Number(document.getElementById('quizModalDuration').value) * 60,
+        xpReward: 100,
+        questions: [
+          {
+            id: 'q_' + Date.now(),
+            question: document.getElementById('q1Text').value.trim(),
+            options: [
+              document.getElementById('q1OptA').value.trim(),
+              document.getElementById('q1OptB').value.trim(),
+              document.getElementById('q1OptC').value.trim(),
+              document.getElementById('q1OptD').value.trim()
+            ],
+            correctAnswer: Number(document.getElementById('q1Correct').value),
+            explanation: 'Fundamental syllabus concept evaluated by academic board.'
+          }
+        ]
+      };
+
+      StorageService.saveQuiz(newQuiz);
+      showToast('Quiz Created', `Created quiz: ${newQuiz.title}`, 'success');
+      bootstrap.Modal.getInstance(document.getElementById('createQuizModal')).hide();
+      await StorageService.syncAdminQuizzes(); renderAdminQuizzes();
+    }
+
+    function deleteQuizItem(id) {
+      if (confirm("Are you sure you want to remove this quiz from LocalStorage?")) {
+        StorageService.deleteQuiz(id);
+        showToast('Quiz Deleted', 'Removed quiz assessment.', 'info');
+        await StorageService.syncAdminQuizzes(); renderAdminQuizzes();
+      }
+    }
+  </script>
+</body>
+</html>

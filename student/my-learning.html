@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Learning – LeFun</title>
+  
+  <!-- Bootstrap 5 CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <!-- Font Awesome 6 Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <!-- Core Design System -->
+  <link rel="stylesheet" href="../assets/css/main.css">
+  <link rel="stylesheet" href="../assets/css/dashboard.css">
+</head>
+<body>
+
+  <div id="toast-container"></div>
+
+  <div class="app-layout">
+    <!-- SIDEBAR -->
+    <aside class="app-sidebar">
+      <div class="sidebar-header">
+        <a href="dashboard.html" class="sidebar-brand">
+          <img src="../assets/images/logo-white.svg" alt="LeFun Logo">
+        </a>
+        <button class="sidebar-close-btn" aria-label="Close Sidebar"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+
+      <div class="sidebar-menu-wrapper">
+        <div class="sidebar-section-title">Main Menu</div>
+        <ul class="sidebar-nav">
+          <li class="sidebar-nav-item"><a href="dashboard.html" class="nav-link"><i class="fa-solid fa-house"></i><span>Dashboard</span></a></li>
+          <li class="sidebar-nav-item"><a href="my-learning.html" class="nav-link active"><i class="fa-solid fa-book-open"></i><span>My Learning</span></a></li>
+          <li class="sidebar-nav-item"><a href="quizzes.html" class="nav-link"><i class="fa-solid fa-circle-question"></i><span>Quizzes</span></a></li>
+          <li class="sidebar-nav-item"><a href="achievements.html" class="nav-link"><i class="fa-solid fa-award"></i><span>Achievements</span></a></li>
+          <li class="sidebar-nav-item"><a href="leaderboard.html" class="nav-link"><i class="fa-solid fa-trophy"></i><span>Leaderboard</span></a></li>
+          <li class="sidebar-nav-item"><a href="../competitions/index.html" class="nav-link"><i class="fa-solid fa-flag-checkered"></i><span>Competitions</span></a></li>
+        </ul>
+        <div class="sidebar-section-title">Preferences</div>
+        <ul class="sidebar-nav">
+          <li class="sidebar-nav-item"><a href="settings.html" class="nav-link"><i class="fa-solid fa-gear"></i><span>Settings</span></a></li>
+          <li class="sidebar-nav-item"><a href="../index.html" class="nav-link"><i class="fa-solid fa-globe"></i><span>Public Site</span></a></li>
+        </ul>
+      </div>
+
+      <div class="sidebar-footer">
+        <div class="user-mini-card">
+          <img src="../assets/images/avatar-student.svg" alt="Avatar" class="user-mini-avatar">
+          <div class="user-mini-info">
+            <div class="user-mini-name">Alex Morgan</div>
+            <div class="user-mini-role">Student • Class 8</div>
+          </div>
+          <button class="user-mini-logout" onclick="App.logoutUser()"><i class="fa-solid fa-right-from-bracket"></i></button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- MAIN APP CONTENT -->
+    <div class="app-main">
+      <header class="app-topbar">
+        <div class="topbar-left">
+          <button class="sidebar-toggle-btn"><i class="fa-solid fa-bars"></i></button>
+          <div class="topbar-search-box">
+            <i class="fa-solid fa-magnifying-glass"></i>
+            <input type="text" class="topbar-search-input" placeholder="Search chapters and topics...">
+          </div>
+        </div>
+        <div class="topbar-right">
+          <button class="topbar-icon-btn" onclick="showToast('Notification', 'New Science chapter added!', 'info')">
+            <i class="fa-regular fa-bell"></i>
+          </button>
+          <div class="user-profile-chip">
+            <img src="../assets/images/avatar-student.svg" alt="Profile">
+            <div class="user-profile-chip-info">
+              <span class="user-profile-chip-name">Alex Morgan</span>
+              <span class="user-profile-chip-sub">STUDENT • Class 8</span>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <main class="app-content">
+        <!-- Breadcrumb -->
+        <ul class="breadcrumb-custom">
+          <li><a href="dashboard.html">Dashboard</a></li>
+          <li class="separator"><i class="fa-solid fa-chevron-right"></i></li>
+          <li>My Learning</li>
+        </ul>
+
+        <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
+          <div>
+            <h2 class="fw-bold text-dark mb-1">Syllabus & Video Lessons</h2>
+            <p class="text-muted small mb-0">Follow the path: <strong>Standard → Subject → Chapter → Topic → Video Lesson → Quiz</strong></p>
+          </div>
+
+          <!-- Standard Filter Dropdown -->
+          <div class="d-flex align-items-center gap-2">
+            <label class="form-label mb-0 fw-bold small text-muted">Standard:</label>
+            <select class="form-select form-select-sm" id="classSelector" onchange="filterClass(this.value)" style="width: 140px;">
+              <option value="Class 5">Class 5</option>
+              <option value="Class 6">Class 6</option>
+              <option value="Class 7">Class 7</option>
+              <option value="Class 8" selected>Class 8</option>
+              <option value="Class 9">Class 9</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Subject Selection Pills -->
+        <div class="nav-pills-auth mb-4" id="subjectPills"></div>
+
+        <!-- Subjects Container with Chapters & Topics -->
+        <div id="learningContentArea">
+          <!-- Dynamically populated -->
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- Scripts -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="../assets/js/data.js"></script>
+  <script src="../assets/js/storage.js"></script>
+  <script src="../assets/js/syllabus-patch.js"></script>
+  <script src="../assets/js/auth.js"></script>
+  <script src="../assets/js/app.js"></script>
+
+  <script>
+    let activeSubjectFilter = 'all';
+
+    document.addEventListener('DOMContentLoaded', async () => {
+      AuthService.requireAuth(['student']); await StorageService.syncApprovedLessons();
+      
+      const params = new URLSearchParams(window.location.search);
+      const subParam = params.get('subject');
+      const std = (StorageService.getCurrentUser() || {}).standard || 'Class 8';
+      const sel = document.getElementById('classSelector');
+      if (sel && [...sel.options].some(o => o.value === std)) sel.value = std;
+      renderPills();
+      if (subParam) {
+        const s = StorageService.getSubjects().find(x => x.id === subParam);
+        if (s && sel && [...sel.options].some(o => o.value === s.standard)) { sel.value = s.standard; renderPills(); }
+        activeSubjectFilter = subParam;
+        renderPills();
+      }
+      renderLearningSyllabus();
+    });
+
+    function renderPills() {
+      const std = document.getElementById('classSelector').value;
+      const subs = StorageService.getSubjects().filter(s => s.standard === std);
+      if (activeSubjectFilter !== 'all' && !subs.some(s => s.id === activeSubjectFilter)) activeSubjectFilter = 'all';
+      const pill = (id, icon, label) => `<button class="nav-link ${activeSubjectFilter === id ? 'active' : ''}" onclick="switchSubject('${id}')"><i class="${icon} me-1"></i> ${label}</button>`;
+      document.getElementById('subjectPills').innerHTML =
+        pill('all', 'fa-solid fa-border-all', 'All Subjects') + subs.map(s => pill(s.id, s.iconClass, s.name)).join('');
+    }
+
+    function switchSubject(subjectId) {
+      activeSubjectFilter = subjectId;
+      renderPills();
+      renderLearningSyllabus();
+    }
+
+    function filterClass(val) {
+      activeSubjectFilter = 'all';
+      renderPills();
+      renderLearningSyllabus();
+    }
+
+    function renderLearningSyllabus() {
+      const container = document.getElementById('learningContentArea');
+      const allSubjects = StorageService.getSubjects();
+      const currentUser = StorageService.getCurrentUser() || {};
+      const completed = currentUser.completedActivities || [];
+
+      const stdSel = document.getElementById('classSelector').value;
+      let subjectsToRender = allSubjects.filter(s => s.standard === stdSel);
+      if (activeSubjectFilter !== 'all') {
+        subjectsToRender = subjectsToRender.filter(s => s.id === activeSubjectFilter);
+      }
+
+      if (subjectsToRender.length === 0) {
+        container.innerHTML = `<div class="card-custom text-center py-5 text-muted">No syllabus found for this selection.</div>`;
+        return;
+      }
+
+      container.innerHTML = subjectsToRender.map(subject => `
+        <div class="card-custom mb-4">
+          <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 pb-3 border-bottom">
+            <div class="d-flex align-items-center gap-3">
+              <div class="subject-icon-box subject-icon-${subject.colorType || 'math'}">
+                <i class="${subject.iconClass || 'fa-solid fa-book'}"></i>
+              </div>
+              <div>
+                <h3 class="fw-bold mb-0" style="font-size: 1.3rem;">${subject.name}</h3>
+                <span class="small text-muted">${subject.standard} • ${subject.chapters.length} Chapters Available</span>
+              </div>
+            </div>
+            <div style="min-width: 180px;">
+              <div class="d-flex justify-content-between small text-muted mb-1">
+                <span>Progress</span>
+                <span class="fw-bold text-dark">${subject.progress}%</span>
+              </div>
+              <div class="progress-lefun">
+                <div class="progress-bar" style="width: ${subject.progress}%"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Chapters Accordion -->
+          <div class="accordion accordion-flush mt-3" id="acc_${subject.id}">
+            ${subject.chapters.map((chap, cIdx) => `
+              <div class="accordion-item border rounded-3 mb-3 overflow-hidden">
+                <h2 class="accordion-header" id="heading_${chap.id}">
+                  <button class="accordion-button ${cIdx > 0 ? 'collapsed' : ''} fw-bold" type="button" data-bs-toggle="collapse" data-bs-target="#collapse_${chap.id}">
+                    <div class="d-flex align-items-center justify-content-between w-100 pe-3">
+                      <div>
+                        <span class="badge bg-purple text-primary me-2" style="background:#EDE4FF;">Chapter ${chap.order}</span>
+                        <span>${chap.title}</span>
+                      </div>
+                      <span class="small text-muted fw-normal">${chap.topics.length} Topics</span>
+                    </div>
+                  </button>
+                </h2>
+                <div id="collapse_${chap.id}" class="accordion-collapse collapse ${cIdx === 0 ? 'show' : ''}" data-bs-parent="#acc_${subject.id}">
+                  <div class="accordion-body bg-light pt-3">
+                    <p class="small text-muted mb-3">${chap.description}</p>
+                    <div class="d-flex flex-column gap-2">
+                      ${chap.topics.map(topic => {
+                        const isDone = completed.includes(topic.id);
+                        return `
+                          <div class="p-3 bg-white border rounded-3 d-flex flex-wrap align-items-center justify-content-between gap-3">
+                            <div class="d-flex align-items-center gap-3">
+                              <div class="rounded-circle d-flex align-items-center justify-content-center" style="width: 38px; height: 38px; background: ${isDone ? '#ECFDF5; color: #10B981;' : '#EDE4FF; color: #7135E8;'}">
+                                <i class="${isDone ? 'fa-solid fa-check' : 'fa-solid fa-play'}"></i>
+                              </div>
+                              <div>
+                                <div class="fw-bold text-dark">${topic.title}</div>
+                                <div class="small text-muted">
+                                  <i class="fa-regular fa-clock me-1"></i> ${topic.duration} &nbsp;•&nbsp; 
+                                  <span class="text-warning fw-semibold"><i class="fa-solid fa-bolt me-1"></i> +${topic.xpAward} XP</span>
+                                </div>
+                              </div>
+                            </div>
+                            <div class="d-flex align-items-center gap-2">
+                              ${isDone ? '<span class="badge bg-success-subtle text-success px-3 py-2 rounded-pill"><i class="fa-solid fa-check me-1"></i> Completed</span>' : ''}
+                              <a href="video-lesson.html?topic=${topic.id}" class="btn btn-sm btn-purple">
+                                <i class="fa-solid fa-circle-play"></i> Watch Lesson
+                              </a>
+                              ${topic.quizId ? `
+                                <a href="quiz-play.html?id=${topic.quizId}" class="btn btn-sm btn-outline-purple">
+                                  <i class="fa-solid fa-circle-question"></i> Quiz
+                                </a>
+                              ` : ''}
+                            </div>
+                          </div>
+                        `;
+                      }).join('')}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `).join('');
+    }
+  </script>
+</body>
+</html>

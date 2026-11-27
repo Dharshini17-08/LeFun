@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Live Olympiad Arena – LeFun</title>
+  
+  <!-- Bootstrap 5 CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <!-- Font Awesome 6 Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <!-- Core Design System -->
+  <link rel="stylesheet" href="../assets/css/main.css">
+  <link rel="stylesheet" href="../assets/css/quiz.css">
+</head>
+<body style="background: radial-gradient(circle at 50% 10%, #200D4D 0%, #100628 100%); min-height: 100vh; padding: 2rem 1rem; color: #fff;">
+
+  <div id="toast-container"></div>
+
+  <div class="container" style="max-width: 860px;">
+    <!-- Top Contestant Status Bar -->
+    <div class="d-flex align-items-center justify-content-between mb-3 text-light small">
+      <div class="d-flex align-items-center gap-2">
+        <span class="badge bg-danger rounded-pill px-3 py-1"><i class="fa-solid fa-circle text-white me-1 animate-pulse"></i> LIVE OLYMPIAD</span>
+        <span class="text-white-50">Contestant: <strong>Alex Morgan</strong> (Green Valley High)</span>
+      </div>
+      <div>
+        <a href="index.html" class="text-white-50 text-decoration-none" onclick="return confirm('Exiting the live arena will terminate your contest attempt. Proceed?')">
+          <i class="fa-solid fa-right-from-bracket me-1"></i> Quit Arena
+        </a>
+      </div>
+    </div>
+
+    <!-- Competition Player Card -->
+    <div class="quiz-player-card">
+      <div class="quiz-top-bar" style="background: #241152; color: #fff; border-color: #3B217A;">
+        <div>
+          <span class="badge bg-warning text-dark fw-bold me-2">National Science Olympiad</span>
+          <span class="fw-bold" id="arenaTitle">All-India Science & Math Olympiad</span>
+        </div>
+
+        <div class="quiz-timer-box" id="arenaTimerBox" style="background: #170936; border-color: #5533A8; color: #FFB800;">
+          <i class="fa-regular fa-clock text-warning"></i>
+          <span id="arenaTimerDisplay">10:00</span>
+        </div>
+      </div>
+
+      <div class="quiz-progress-track" style="background: #3B217A;">
+        <div class="quiz-progress-fill" id="arenaProgressFill" style="background: linear-gradient(90deg, #FFB800, #F59E0B); width: 20%;"></div>
+      </div>
+
+      <div class="quiz-body" style="background: #FFFFFF; color: #1E1B4B;">
+        <!-- Question dots -->
+        <div class="quiz-nav-dots" id="arenaDots">
+          <!-- Populated dynamically -->
+        </div>
+
+        <div class="quiz-question-number" id="arenaQNumber" style="color: #7135E8;">Question 1 of 5</div>
+        <div class="quiz-question-text text-dark" id="arenaQText">Loading Olympiad question...</div>
+
+        <!-- 4 Options -->
+        <div class="quiz-options-list" id="arenaOptionsList">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+
+      <div class="quiz-footer" style="background: #F8F5FF;">
+        <button class="btn btn-outline-purple" id="arenaBtnPrev" onclick="arenaNav(-1)" disabled>
+          <i class="fa-solid fa-chevron-left"></i> Previous
+        </button>
+
+        <button class="btn btn-purple" id="arenaBtnNext" onclick="arenaNav(1)">
+          Next <i class="fa-solid fa-chevron-right"></i>
+        </button>
+
+        <button class="btn btn-success fw-bold d-none" id="arenaBtnSubmit" onclick="submitArenaContest()">
+          <i class="fa-solid fa-flag-checkered me-1"></i> Submit Olympiad
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Scripts -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="../assets/js/data.js"></script>
+  <script src="../assets/js/storage.js"></script>
+  <script src="../assets/js/auth.js"></script>
+  <script src="../assets/js/app.js"></script>
+
+  <script>
+    let comp = null;
+    let questions = [];
+    let curIdx = 0;
+    let answers = {};
+    let arenaTimer = null;
+    let secondsLeft = 600; // 10 minutes
+
+    document.addEventListener('DOMContentLoaded', () => {
+      AuthService.requireAuth(['student']);
+      const params = new URLSearchParams(window.location.search);
+      const id = params.get('id') || 'comp_1';
+      comp = StorageService.getCompetitionById(id) || StorageService.getCompetitions()[0];
+
+      if (comp && comp.quizData) {
+        questions = comp.quizData.questions;
+      } else {
+        // Fallback default questions
+        questions = [
+          { q: "If the radius of curvature of a spherical mirror is 30 cm, its focal length is:", options: ["15 cm", "30 cm", "60 cm", "7.5 cm"], ans: 0 },
+          { q: "The solution of equation (2x - 1) / 3 = (x + 2) / 2 is:", options: ["x = 5", "x = 8", "x = 7", "x = 4"], ans: 1 },
+          { q: "Which organelle is known as the suicide bags of the cell?", options: ["Ribosomes", "Mitochondria", "Lysosomes", "Golgi apparatus"], ans: 2 },
+          { q: "The unit of electric current in SI system is:", options: ["Volt", "Ampere", "Ohm", "Watt"], ans: 1 },
+          { q: "Calculate 15% of a number if 20% of the number is 80:", options: ["40", "50", "60", "70"], ans: 2 }
+        ];
+      }
+
+      startArenaTimer();
+      renderArenaDots();
+      showArenaQuestion(0);
+    });
+
+    function startArenaTimer() {
+      arenaTimer = setInterval(() => {
+        secondsLeft--;
+        const m = Math.floor(secondsLeft / 60);
+        const s = secondsLeft % 60;
+        document.getElementById('arenaTimerDisplay').textContent = `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+
+        if (secondsLeft <= 0) {
+          clearInterval(arenaTimer);
+          showToast('Time Up', 'Submitting your Olympiad responses...', 'warning');
+          setTimeout(() => submitArenaContest(), 1000);
+        }
+      }, 1000);
+    }
+
+    function renderArenaDots() {
+      const container = document.getElementById('arenaDots');
+      container.innerHTML = questions.map((_, idx) => `
+        <div class="quiz-nav-dot ${idx === curIdx ? 'active' : ''} ${answers[idx] !== undefined ? 'answered' : ''}" 
+             onclick="showArenaQuestion(${idx})">
+          ${idx + 1}
+        </div>
+      `).join('');
+    }
+
+    function showArenaQuestion(idx) {
+      curIdx = idx;
+      const q = questions[idx];
+      document.getElementById('arenaQNumber').textContent = `Question ${idx + 1} of ${questions.length}`;
+      document.getElementById('arenaQText').textContent = q.q;
+
+      const letters = ['A', 'B', 'C', 'D'];
+      const optList = document.getElementById('arenaOptionsList');
+      optList.innerHTML = q.options.map((opt, oIdx) => `
+        <div class="quiz-option-item ${answers[idx] === oIdx ? 'selected' : ''}" onclick="pickArenaOpt(${oIdx})">
+          <div class="quiz-option-letter">${letters[oIdx]}</div>
+          <div class="quiz-option-text">${opt}</div>
+        </div>
+      `).join('');
+
+      document.getElementById('arenaBtnPrev').disabled = (idx === 0);
+      const isLast = (idx === questions.length - 1);
+      document.getElementById('arenaBtnNext').classList.toggle('d-none', isLast);
+      document.getElementById('arenaBtnSubmit').classList.toggle('d-none', !isLast);
+
+      const pct = ((idx + 1) / questions.length) * 100;
+      document.getElementById('arenaProgressFill').style.width = `${pct}%`;
+
+      renderArenaDots();
+    }
+
+    function pickArenaOpt(oIdx) {
+      answers[curIdx] = oIdx;
+      showArenaQuestion(curIdx);
+    }
+
+    function arenaNav(d) {
+      const target = curIdx + d;
+      if (target >= 0 && target < questions.length) {
+        showArenaQuestion(target);
+      }
+    }
+
+    function submitArenaContest() {
+      clearInterval(arenaTimer);
+      let correct = 0;
+      questions.forEach((q, idx) => {
+        if (answers[idx] !== undefined && answers[idx] === q.ans) {
+          correct++;
+        }
+      });
+
+      const scorePct = Math.round((correct / questions.length) * 100);
+
+      // Award XP for participating in competition
+      const xpRes = StorageService.awardActivityXP('comp_1_attempt', 250, 'All-India Olympiad Participation');
+
+      sessionStorage.setItem('lefun_comp_results', JSON.stringify({
+        compTitle: comp ? comp.title : 'All-India Science & Math Olympiad',
+        correctCount: correct,
+        totalQuestions: questions.length,
+        scorePercentage: scorePct,
+        rankAwarded: scorePct >= 80 ? 5 : 12,
+        xpEarned: 250
+      }));
+
+      showToast('Olympiad Completed', `Calculated score: ${scorePct}%. Loading national standings...`, 'success');
+      setTimeout(() => {
+        window.location.href = 'leaderboard.html?completed=true';
+      }, 1000);
+    }
+  </script>
+</body>
+</html>

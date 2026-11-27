@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Student Dashboard – LeFun</title>
+  
+  <!-- Bootstrap 5 CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <!-- Font Awesome 6 Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <!-- Core Design System -->
+  <link rel="stylesheet" href="../assets/css/main.css">
+  <link rel="stylesheet" href="../assets/css/dashboard.css">
+</head>
+<body>
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container"></div>
+
+  <div class="app-layout">
+    <!-- LEFT SIDEBAR (Strictly matching approved UI screenshot) -->
+    <aside class="app-sidebar">
+      <div class="sidebar-header">
+        <a href="dashboard.html" class="sidebar-brand">
+          <img src="../assets/images/logo-white.svg" alt="LeFun Logo">
+        </a>
+        <button class="sidebar-close-btn" aria-label="Close Sidebar">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <div class="sidebar-menu-wrapper">
+        <div class="sidebar-section-title">Main Menu</div>
+        <ul class="sidebar-nav">
+          <li class="sidebar-nav-item">
+            <a href="dashboard.html" class="nav-link active">
+              <i class="fa-solid fa-house"></i>
+              <span>Dashboard</span>
+            </a>
+          </li>
+          <li class="sidebar-nav-item">
+            <a href="my-learning.html" class="nav-link">
+              <i class="fa-solid fa-book-open"></i>
+              <span>My Learning</span>
+            </a>
+          </li>
+          <li class="sidebar-nav-item">
+            <a href="quizzes.html" class="nav-link">
+              <i class="fa-solid fa-circle-question"></i>
+              <span>Quizzes</span>
+              <span class="badge-pill">4 New</span>
+            </a>
+          </li>
+          <li class="sidebar-nav-item">
+            <a href="achievements.html" class="nav-link">
+              <i class="fa-solid fa-award"></i>
+              <span>Achievements</span>
+            </a>
+          </li>
+          <li class="sidebar-nav-item">
+            <a href="leaderboard.html" class="nav-link">
+              <i class="fa-solid fa-trophy"></i>
+              <span>Leaderboard</span>
+            </a>
+          </li>
+          <li class="sidebar-nav-item">
+            <a href="../competitions/index.html" class="nav-link">
+              <i class="fa-solid fa-flag-checkered"></i>
+              <span>Competitions</span>
+              <span class="badge-pill" style="background:#10B981; color:#fff;">Live</span>
+            </a>
+          </li>
+        </ul>
+
+        <div class="sidebar-section-title">Preferences</div>
+        <ul class="sidebar-nav">
+          <li class="sidebar-nav-item">
+            <a href="settings.html" class="nav-link">
+              <i class="fa-solid fa-gear"></i>
+              <span>Settings</span>
+            </a>
+          </li>
+          <li class="sidebar-nav-item">
+            <a href="../index.html" class="nav-link">
+              <i class="fa-solid fa-globe"></i>
+              <span>Public Site</span>
+            </a>
+          </li>
+        </ul>
+      </div>
+
+      <!-- Bottom User Card -->
+      <div class="sidebar-footer">
+        <div class="user-mini-card">
+          <img src="../assets/images/avatar-student.svg" alt="User Avatar" class="user-mini-avatar">
+          <div class="user-mini-info">
+            <div class="user-mini-name">Alex Morgan</div>
+            <div class="user-mini-role">Student • Class 8</div>
+          </div>
+          <button class="user-mini-logout" onclick="App.logoutUser()" title="Logout">
+            <i class="fa-solid fa-right-from-bracket"></i>
+          </button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- MAIN APP CONTENT -->
+    <div class="app-main">
+      <!-- TOPBAR -->
+      <header class="app-topbar">
+        <div class="topbar-left">
+          <button class="sidebar-toggle-btn" aria-label="Toggle Sidebar">
+            <i class="fa-solid fa-bars"></i>
+          </button>
+          <div class="topbar-search-box">
+            <i class="fa-solid fa-magnifying-glass"></i>
+            <input 
+              type="text" 
+              class="topbar-search-input" 
+              placeholder="Search subjects, chapters, quizzes... (Press Enter)"
+            >
+          </div>
+        </div>
+
+        <div class="topbar-right">
+          <!-- Notification Bell -->
+          <button class="topbar-icon-btn" title="Notifications" onclick="showToast('Notifications', 'You have an upcoming Science Olympiad in 9 days!', 'info')">
+            <i class="fa-regular fa-bell"></i>
+            <span class="notification-badge"></span>
+          </button>
+
+          <!-- User Profile Chip -->
+          <div class="dropdown">
+            <div class="user-profile-chip dropdown-toggle" data-bs-toggle="dropdown">
+              <img src="../assets/images/avatar-student.svg" alt="Student Profile">
+              <div class="user-profile-chip-info">
+                <span class="user-profile-chip-name">Alex Morgan</span>
+                <span class="user-profile-chip-sub">STUDENT • Class 8</span>
+              </div>
+            </div>
+            <ul class="dropdown-menu dropdown-menu-end shadow-sm border-0 rounded-3 mt-2">
+              <li class="px-3 py-2 border-bottom">
+                <div class="fw-bold text-dark">Alex Morgan</div>
+                <div class="small text-muted">alex@lefun.edu</div>
+              </li>
+              <li><a class="dropdown-item py-2" href="settings.html"><i class="fa-solid fa-user-pen me-2 text-primary"></i> Edit Profile</a></li>
+              <li><a class="dropdown-item py-2" href="achievements.html"><i class="fa-solid fa-medal me-2 text-warning"></i> My Badges</a></li>
+              <li class="dropdown-divider"></li>
+              <li class="dropdown-header text-uppercase small" style="font-size:0.7rem;">Demo Portals</li>
+              <li><button class="dropdown-item py-1 text-secondary" onclick="switchDemoRole('parent')">👨‍👧 Switch to Parent Portal</button></li>
+              <li><button class="dropdown-item py-1 text-secondary" onclick="switchDemoRole('contributor')">👩‍🏫 Switch to Contributor Portal</button></li>
+              <li><button class="dropdown-item py-1 text-secondary" onclick="switchDemoRole('admin')">🛡️ Switch to Admin Portal</button></li>
+              <li class="dropdown-divider"></li>
+              <li><button class="dropdown-item py-2 text-danger" onclick="App.logoutUser()"><i class="fa-solid fa-power-off me-2"></i> Log Out</button></li>
+            </ul>
+          </div>
+        </div>
+      </header>
+
+      <!-- PAGE BODY -->
+      <main class="app-content">
+        <!-- WELCOME HERO BANNER (Direct reproduction of screenshot) -->
+        <div class="welcome-hero-banner">
+          <div class="welcome-hero-content">
+            <div class="welcome-hero-tag">
+              <i class="fa-solid fa-rocket text-warning"></i>
+              <span>Keep up the momentum</span>
+            </div>
+            <h1 class="welcome-hero-title">Hello <span id="greetingName">Alex</span>! 👋</h1>
+            <p class="welcome-hero-text">
+              Ready to continue your learning journey? You have completed 75% of your weekly study goal. Dive back in and earn extra XP today!
+            </p>
+            <div class="welcome-hero-actions">
+              <a href="my-learning.html" class="btn btn-white">
+                <i class="fa-solid fa-play text-primary"></i> Continue Learning
+              </a>
+              <a href="quizzes.html" class="btn btn-outline-light">
+                <i class="fa-solid fa-circle-question"></i> Take a Quiz
+              </a>
+            </div>
+          </div>
+          <div class="welcome-hero-art d-none d-lg-flex">
+            <i class="fa-solid fa-graduation-cap"></i>
+          </div>
+        </div>
+
+        <!-- 4-STAT CARDS ROW (Flame, Star, Medal, Crown) -->
+        <div class="stats-grid-4">
+          <!-- 1. Current Streak -->
+          <div class="stat-card">
+            <div class="stat-icon-wrapper stat-icon-streak">
+              <i class="fa-solid fa-fire"></i>
+            </div>
+            <div class="stat-info">
+              <div class="stat-label">Current Streak</div>
+              <div class="stat-value" id="statStreak">5 Days</div>
+              <div class="stat-subtext">
+                <i class="fa-solid fa-arrow-trend-up"></i> Top 5% learners
+              </div>
+            </div>
+          </div>
+
+          <!-- 2. Total XP -->
+          <div class="stat-card">
+            <div class="stat-icon-wrapper stat-icon-xp">
+              <i class="fa-solid fa-star"></i>
+            </div>
+            <div class="stat-info">
+              <div class="stat-label">Total XP</div>
+              <div class="stat-value" id="statXP">1,250 XP</div>
+              <div class="stat-subtext" style="color: #CA8A04;">
+                <i class="fa-solid fa-bolt"></i> +150 XP this week
+              </div>
+            </div>
+          </div>
+
+          <!-- 3. Badges Earned -->
+          <div class="stat-card">
+            <div class="stat-icon-wrapper stat-icon-badges">
+              <i class="fa-solid fa-award"></i>
+            </div>
+            <div class="stat-info">
+              <div class="stat-label">Badges Earned</div>
+              <div class="stat-value" id="statBadges">8</div>
+              <div class="stat-subtext" style="color: #7135E8;">
+                <i class="fa-solid fa-unlock"></i> 2 new unlocked
+              </div>
+            </div>
+          </div>
+
+          <!-- 4. Current Rank -->
+          <div class="stat-card">
+            <div class="stat-icon-wrapper stat-icon-rank">
+              <i class="fa-solid fa-crown"></i>
+            </div>
+            <div class="stat-info">
+              <div class="stat-label">School Rank</div>
+              <div class="stat-value" id="statRank">#12</div>
+              <div class="stat-subtext" style="color: #2563EB;">
+                <i class="fa-solid fa-school"></i> Green Valley High
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- TWO-COLUMN DASHBOARD GRID -->
+        <div class="dashboard-grid-layout">
+          <!-- LEFT / MAIN COLUMN -->
+          <div>
+            <!-- Continue Learning Section -->
+            <div class="section-header-row">
+              <h3 class="section-title">
+                <i class="fa-solid fa-clock-rotate-left text-primary"></i> Continue Learning
+              </h3>
+              <a href="my-learning.html" class="section-action-link">View All Lessons <i class="fa-solid fa-chevron-right"></i></a>
+            </div>
+
+            <div class="continue-learning-card">
+              <div class="continue-thumb-box">
+                <i class="fa-solid fa-calculator"></i>
+              </div>
+              <div class="continue-details">
+                <div class="continue-subject-badge">Mathematics • Class 8</div>
+                <div class="continue-lesson-title">Linear Equations in Two Variables</div>
+                <div class="continue-chapter-name">Chapter 1: Solving Equations with Variables on Both Sides</div>
+                <div class="continue-progress-meta">
+                  <span>Topic Progress</span>
+                  <span class="text-primary fw-bold">68% Completed</span>
+                </div>
+                <div class="progress-lefun">
+                  <div class="progress-bar" style="width: 68%;"></div>
+                </div>
+              </div>
+              <div>
+                <a href="video-lesson.html?topic=topic_math_2" class="btn btn-purple">
+                  <i class="fa-solid fa-play"></i> Resume
+                </a>
+              </div>
+            </div>
+
+            <!-- Learning Progress Chart -->
+            <div class="card-custom mb-4">
+              <div class="d-flex align-items-center justify-content-between mb-3">
+                <div>
+                  <h4 class="fw-bold mb-1" style="font-size:1.15rem;">Weekly Learning Activity</h4>
+                  <p class="text-muted small mb-0">Study duration & XP earned across the last 7 days</p>
+                </div>
+                <span class="badge-custom badge-purple">This Week</span>
+              </div>
+              <div style="height: 240px; position: relative;">
+                <canvas id="weeklyProgressChart"></canvas>
+              </div>
+            </div>
+
+            <!-- Subject Cards Grid -->
+            <div class="section-header-row">
+              <h3 class="section-title">
+                <i class="fa-solid fa-book-bookmark text-primary"></i> My Subjects
+              </h3>
+              <a href="my-learning.html" class="section-action-link">Full Syllabus <i class="fa-solid fa-chevron-right"></i></a>
+            </div>
+
+            <div class="subjects-grid" id="subjectsContainer">
+              <!-- Dynamically populated by student.js -->
+            </div>
+
+            <!-- Recent Achievements Row -->
+            <div class="section-header-row">
+              <h3 class="section-title">
+                <i class="fa-solid fa-trophy text-warning"></i> Recent Achievements
+              </h3>
+              <a href="achievements.html" class="section-action-link">View Badges <i class="fa-solid fa-chevron-right"></i></a>
+            </div>
+
+            <div class="achievements-row" id="achievementsRow">
+              <!-- Dynamically populated by student.js -->
+            </div>
+          </div>
+
+          <!-- RIGHT SIDEBAR COLUMN -->
+          <div>
+            <!-- Daily Goal Circular Widget -->
+            <div class="dashboard-widget-card">
+              <div class="daily-goal-box">
+                <div class="circular-progress-wrap">
+                  <svg class="circular-progress-svg" viewBox="0 0 100 100">
+                    <circle class="circular-progress-bg" cx="50" cy="50" r="40"></circle>
+                    <circle class="circular-progress-bar" cx="50" cy="50" r="40"></circle>
+                  </svg>
+                  <div class="circular-progress-text" id="dailyGoalPercent">75%</div>
+                </div>
+                <div class="daily-goal-info">
+                  <h4 class="fw-bold">Daily Study Goal</h4>
+                  <p>3 of 4 lessons completed today. Complete 1 more to keep your 5-day streak active!</p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Leaderboard Widget -->
+            <div class="dashboard-widget-card">
+              <div class="d-flex align-items-center justify-content-between mb-3">
+                <h4 class="fw-bold mb-0" style="font-size:1.1rem;">Leaderboard</h4>
+                <a href="leaderboard.html" class="small fw-bold text-primary">View Full</a>
+              </div>
+
+              <div class="leaderboard-tabs">
+                <button class="leaderboard-tab-btn active">Class 8</button>
+                <button class="leaderboard-tab-btn" onclick="showToast('Filter', 'Showing All-School rankings', 'info')">School</button>
+                <button class="leaderboard-tab-btn" onclick="showToast('Filter', 'Showing National rankings', 'info')">National</button>
+              </div>
+
+              <div class="leaderboard-list" id="leaderboardWidgetList">
+                <!-- Dynamically populated by student.js -->
+              </div>
+            </div>
+
+            <!-- Upcoming Competition Promo Card -->
+            <div class="promo-competition-card">
+              <span class="promo-badge">INTER-SCHOOL OLYMPIAD</span>
+              <h4 class="promo-title">All-India Science & Math Olympiad 2026</h4>
+              <p class="promo-desc">
+                Compete with 48 registered schools. Grand prize pool of ₹50,000 & Merit Certificates!
+              </p>
+              <div class="d-flex align-items-center justify-content-between pt-2">
+                <div class="small text-light">
+                  <i class="fa-regular fa-clock me-1"></i> Starts in 9 days
+                </div>
+                <a href="../competitions/details.html?id=comp_1" class="btn btn-sm btn-white">
+                  View Details
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- Scripts -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="../assets/js/data.js"></script>
+  <script src="../assets/js/storage.js"></script>
+  <script src="../assets/js/syllabus-patch.js"></script>
+  <script src="../assets/js/auth.js"></script>
+  <script src="../assets/js/app.js"></script>
+  <script src="../assets/js/student.js"></script>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      StudentApp.initDashboard();
+    });
+  </script>
+</body>
+</html>

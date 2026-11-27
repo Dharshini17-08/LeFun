@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 80" fill="none">
+  <circle cx="40" cy="40" r="38" fill="#F0FDF4" stroke="#22C55E" stroke-width="3"/>
+  <circle cx="40" cy="40" r="28" fill="#DCFCE7"/>
+  <path d="M42 20L28 38H38L34 54L52 34H40L42 20Z" fill="#16A34A"/>
+  <text x="40" y="66" text-anchor="middle" font-family="'Segoe UI', sans-serif" font-size="8" font-weight="700" fill="#14532D">SPEEDSTER</text>
+</svg>

@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Child Progress – LeFun Parent Portal</title>
+  
+  <!-- Bootstrap 5 CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <!-- Font Awesome 6 Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <!-- Core Design System -->
+  <link rel="stylesheet" href="../assets/css/main.css">
+  <link rel="stylesheet" href="../assets/css/dashboard.css">
+</head>
+<body>
+
+  <div id="toast-container"></div>
+
+  <div class="app-layout">
+    <!-- SIDEBAR -->
+    <aside class="app-sidebar">
+      <div class="sidebar-header">
+        <a href="dashboard.html" class="sidebar-brand">
+          <img src="../assets/images/logo-white.svg" alt="LeFun Logo">
+        </a>
+        <button class="sidebar-close-btn"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+
+      <div class="sidebar-menu-wrapper">
+        <div class="sidebar-section-title">Parental Controls</div>
+        <ul class="sidebar-nav">
+          <li class="sidebar-nav-item"><a href="dashboard.html" class="nav-link"><i class="fa-solid fa-chart-line"></i><span>Dashboard</span></a></li>
+          <li class="sidebar-nav-item"><a href="child-progress.html" class="nav-link active"><i class="fa-solid fa-chart-pie"></i><span>Child Progress</span></a></li>
+          <li class="sidebar-nav-item"><a href="quiz-performance.html" class="nav-link"><i class="fa-solid fa-square-poll-vertical"></i><span>Quiz Reports</span></a></li>
+          <li class="sidebar-nav-item"><a href="achievements.html" class="nav-link"><i class="fa-solid fa-award"></i><span>Achievements</span></a></li>
+          <li class="sidebar-nav-item"><a href="competition-results.html" class="nav-link"><i class="fa-solid fa-trophy"></i><span>Competitions</span></a></li>
+          <li class="sidebar-nav-item"><a href="notifications.html" class="nav-link"><i class="fa-solid fa-bell"></i><span>Alerts</span></a></li>
+        </ul>
+        <div class="sidebar-section-title">Settings</div>
+        <ul class="sidebar-nav">
+          <li class="sidebar-nav-item"><a href="settings.html" class="nav-link"><i class="fa-solid fa-gear"></i><span>Settings</span></a></li>
+          <li class="sidebar-nav-item"><a href="../index.html" class="nav-link"><i class="fa-solid fa-globe"></i><span>Public Site</span></a></li>
+        </ul>
+      </div>
+
+      <div class="sidebar-footer">
+        <div class="user-mini-card">
+          <img src="../assets/images/avatar-parent.svg" alt="Avatar" class="user-mini-avatar">
+          <div class="user-mini-info">
+            <div class="user-mini-name">Robert Morgan</div>
+            <div class="user-mini-role">Parent Account</div>
+          </div>
+          <button class="user-mini-logout" onclick="App.logoutUser()"><i class="fa-solid fa-right-from-bracket"></i></button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- MAIN APP CONTENT -->
+    <div class="app-main">
+      <header class="app-topbar">
+        <div class="topbar-left">
+          <button class="sidebar-toggle-btn"><i class="fa-solid fa-bars"></i></button>
+          <div class="topbar-search-box">
+            <i class="fa-solid fa-magnifying-glass"></i>
+            <input type="text" class="topbar-search-input" placeholder="Search syllabus progress...">
+          </div>
+        </div>
+        <div class="topbar-right">
+          <div class="user-profile-chip">
+            <img src="../assets/images/avatar-parent.svg" alt="Parent">
+            <div class="user-profile-chip-info">
+              <span class="user-profile-chip-name">Robert Morgan</span>
+              <span class="user-profile-chip-sub">PARENT • Monitoring Alex</span>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <main class="app-content">
+        <!-- Breadcrumb -->
+        <ul class="breadcrumb-custom">
+          <li><a href="dashboard.html">Parent Portal</a></li>
+          <li class="separator"><i class="fa-solid fa-chevron-right"></i></li>
+          <li>Child Progress</li>
+        </ul>
+
+        <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
+          <div>
+            <h2 class="fw-bold text-dark mb-1">Academic Progress Breakdown</h2>
+            <p class="text-muted small mb-0">Track Alex Morgan's curriculum completion rates and mastery per subject.</p>
+          </div>
+          <span class="badge-custom badge-purple"><i class="fa-solid fa-graduation-cap me-1"></i> Class 8 CBSE Syllabus</span>
+        </div>
+
+        <!-- Subject Completion Bar Chart -->
+        <div class="card-custom mb-4">
+          <h5 class="fw-bold text-dark mb-3">Curriculum Progress by Subject</h5>
+          <div style="height: 250px; position: relative;">
+            <canvas id="subjectProgressBarChart"></canvas>
+          </div>
+        </div>
+
+        <!-- Subject-Wise Chapter Breakdown Cards -->
+        <div class="row g-4" id="subjectCardsContainer">
+          <!-- Dynamically populated -->
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- Scripts -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="../assets/js/data.js"></script>
+  <script src="../assets/js/storage.js"></script>
+  <script src="../assets/js/auth.js"></script>
+  <script src="../assets/js/app.js"></script>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', async () => {
+      AuthService.requireAuth(['parent']); await StorageService.syncLinkedChild();
+      renderProgressChart();
+      renderSubjectBreakdown();
+    });
+
+    function renderProgressChart() {
+      const ctx = document.getElementById('subjectProgressBarChart');
+      if (!ctx || typeof Chart === 'undefined') return;
+
+      new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels: ['Mathematics', 'Science', 'English', 'Social Studies'],
+          datasets: [
+            {
+              label: 'Completed (%)',
+              data: [68, 72, 60, 64],
+              backgroundColor: '#7135E8',
+              borderRadius: 8
+            },
+            {
+              label: 'Remaining (%)',
+              data: [32, 28, 40, 36],
+              backgroundColor: '#EDE4FF',
+              borderRadius: 8
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: {
+            x: { stacked: true, grid: { display: false } },
+            y: { stacked: true, max: 100, ticks: { callback: v => v + '%' } }
+          }
+        }
+      });
+    }
+
+    function renderSubjectBreakdown() {
+      const container = document.getElementById('subjectCardsContainer');
+      const subjects = StorageService.getSubjects();
+
+      container.innerHTML = subjects.map(sub => `
+        <div class="col-md-6">
+          <div class="card-custom h-100">
+            <div class="d-flex align-items-center justify-content-between mb-3">
+              <div class="d-flex align-items-center gap-2">
+                <div class="subject-icon-box subject-icon-${sub.colorType || 'math'}" style="width:40px; height:40px; font-size:1.1rem;">
+                  <i class="${sub.iconClass || 'fa-solid fa-book'}"></i>
+                </div>
+                <div>
+                  <h5 class="fw-bold mb-0">${sub.name}</h5>
+                  <div class="small text-muted">${sub.completedChapters}/${sub.totalChapters} Chapters Finished</div>
+                </div>
+              </div>
+              <span class="badge bg-purple text-primary fw-bold" style="background:#EDE4FF;">${sub.progress}%</span>
+            </div>
+
+            <div class="progress-lefun mb-3">
+              <div class="progress-bar" style="width: ${sub.progress}%"></div>
+            </div>
+
+            <h6 class="small fw-bold text-muted text-uppercase mb-2">Chapters:</h6>
+            <div class="d-flex flex-column gap-2">
+              ${sub.chapters.map(c => `
+                <div class="p-2 px-3 bg-light rounded-3 d-flex align-items-center justify-content-between small">
+                  <span><strong>Ch ${c.order}:</strong> ${c.title}</span>
+                  <span class="badge bg-success-subtle text-success">Active</span>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+  </script>
+</body>
+</html>

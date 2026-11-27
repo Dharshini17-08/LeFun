@@ -1,0 +1,297 @@
+/* ==========================================================================
+   LeFun Learning Platform - Authentication Styles (Login, Register, OTP)
+   Theme: Follows the Approved Prototype Screenshots Exactly
+   ========================================================================== */
+
+.auth-page {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  background: radial-gradient(circle at 10% 20%, #F5EEFF 0%, #F8F5FF 90%);
+  padding: 2.5rem 1rem;
+  position: relative;
+}
+
+/* Background decorative shapes */
+.auth-page::before {
+  content: '';
+  position: absolute;
+  top: -120px;
+  right: -120px;
+  width: 380px;
+  height: 380px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(113, 53, 232, 0.12) 0%, rgba(237, 228, 255, 0) 70%);
+  pointer-events: none;
+}
+
+.auth-page::after {
+  content: '';
+  position: absolute;
+  bottom: -150px;
+  left: -150px;
+  width: 440px;
+  height: 440px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(50, 20, 119, 0.08) 0%, rgba(237, 228, 255, 0) 70%);
+  pointer-events: none;
+}
+
+.auth-card {
+  width: 100%;
+  max-width: 480px;
+  background: #FFFFFF;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-xl);
+  box-shadow: 0 16px 40px rgba(50, 20, 119, 0.08);
+  padding: 2.5rem 2.2rem;
+  position: relative;
+  z-index: 10;
+}
+
+.auth-card-wide {
+  max-width: 680px;
+}
+
+.auth-header {
+  text-align: center;
+  margin-bottom: 2rem;
+}
+
+.auth-logo {
+  display: inline-block;
+  margin-bottom: 1rem;
+  transition: transform 0.2s ease;
+}
+
+.auth-logo:hover {
+  transform: scale(1.03);
+}
+
+.auth-logo img {
+  height: 44px;
+}
+
+.auth-title {
+  font-size: 1.65rem;
+  font-weight: 800;
+  color: var(--color-deep-purple);
+  margin-bottom: 0.35rem;
+  letter-spacing: -0.5px;
+}
+
+.auth-subtitle {
+  color: var(--color-text-muted);
+  font-size: 0.92rem;
+  margin: 0;
+}
+
+/* 4-Role Grid Selector */
+.role-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 0.75rem;
+  margin-bottom: 1.5rem;
+}
+
+.role-option {
+  position: relative;
+  border: 1.5px solid var(--color-border);
+  border-radius: var(--radius-md);
+  padding: 0.85rem 1rem;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  cursor: pointer;
+  background: #FFFFFF;
+  transition: var(--transition);
+  user-select: none;
+}
+
+.role-option:hover {
+  border-color: #baa3f7;
+  background: #FAF8FF;
+}
+
+.role-option input[type="radio"] {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.role-option.active {
+  border-color: var(--color-primary-purple);
+  background: var(--color-light-purple);
+  box-shadow: 0 4px 12px rgba(113, 53, 232, 0.14);
+}
+
+.role-option-icon {
+  width: 36px;
+  height: 36px;
+  border-radius: var(--radius-sm);
+  background: #F1EDFA;
+  color: var(--color-primary-purple);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.1rem;
+  transition: var(--transition);
+}
+
+.role-option.active .role-option-icon {
+  background: var(--color-primary-purple);
+  color: #FFFFFF;
+}
+
+.role-option-text {
+  font-family: var(--font-heading);
+  font-weight: 700;
+  font-size: 0.9rem;
+  color: var(--color-deep-purple);
+}
+
+.role-badge-indicator {
+  display: inline-block;
+  background: #F1EDFA;
+  color: var(--color-primary-purple);
+  font-size: 0.82rem;
+  font-weight: 700;
+  padding: 0.35rem 0.85rem;
+  border-radius: var(--radius-pill);
+  margin-bottom: 1.25rem;
+  text-align: center;
+  width: 100%;
+}
+
+/* Password Toggle */
+.password-field-wrapper {
+  position: relative;
+}
+
+.password-toggle-btn {
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  background: none;
+  border: none;
+  color: #94A3B8;
+  cursor: pointer;
+  padding: 4px;
+}
+
+.password-toggle-btn:hover {
+  color: var(--color-primary-purple);
+}
+
+/* OTP Segmented Inputs */
+.otp-container {
+  display: flex;
+  justify-content: center;
+  gap: 0.75rem;
+  margin: 1.75rem 0;
+}
+
+.otp-digit {
+  width: 52px;
+  height: 58px;
+  font-size: 1.6rem;
+  font-weight: 700;
+  text-align: center;
+  border: 2px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: #FFFFFF;
+  color: var(--color-deep-purple);
+  transition: var(--transition);
+}
+
+.otp-digit:focus {
+  border-color: var(--color-primary-purple);
+  box-shadow: 0 0 0 3px rgba(113, 53, 232, 0.2);
+  outline: none;
+}
+
+/* Quick Fill Demo Accounts Banner */
+.demo-accounts-pill-box {
+  background: #FAF8FF;
+  border: 1px dashed #D0C2F2;
+  border-radius: var(--radius-md);
+  padding: 0.85rem;
+  margin-top: 1.5rem;
+  text-align: center;
+}
+
+.demo-accounts-pill-box span {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--color-deep-purple);
+  display: block;
+  margin-bottom: 0.5rem;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.demo-buttons-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  justify-content: center;
+}
+
+.demo-fill-btn {
+  font-size: 0.75rem;
+  font-weight: 600;
+  padding: 0.3rem 0.65rem;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--color-border);
+  background: #FFFFFF;
+  color: var(--color-deep-purple);
+  cursor: pointer;
+  transition: var(--transition);
+}
+
+.demo-fill-btn:hover {
+  background: var(--color-light-purple);
+  color: var(--color-primary-purple);
+  border-color: var(--color-primary-purple);
+}
+
+/* Registration Role Tabs */
+.nav-pills-auth {
+  display: flex;
+  background: #F1EDFA;
+  padding: 5px;
+  border-radius: var(--radius-md);
+  margin-bottom: 1.75rem;
+  gap: 4px;
+}
+
+.nav-pills-auth .nav-link {
+  flex: 1;
+  text-align: center;
+  font-family: var(--font-heading);
+  font-weight: 700;
+  font-size: 0.85rem;
+  color: var(--color-text-muted);
+  border-radius: var(--radius-sm);
+  padding: 0.55rem 0.5rem;
+  border: none;
+  background: transparent;
+  transition: var(--transition);
+}
+
+.nav-pills-auth .nav-link.active {
+  background: #FFFFFF;
+  color: var(--color-deep-purple);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+}
+
+/* Footer Link */
+.auth-footer {
+  text-align: center;
+  margin-top: 1.5rem;
+  font-size: 0.88rem;
+  color: var(--color-text-muted);
+}

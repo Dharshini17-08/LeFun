@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Register – LeFun Learning Platform</title>
+  
+  <!-- Bootstrap 5 CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <!-- Font Awesome 6 Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <!-- Core Design System -->
+  <link rel="stylesheet" href="assets/css/main.css">
+  <link rel="stylesheet" href="assets/css/auth.css">
+</head>
+<body class="auth-page">
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container"></div>
+
+  <div class="auth-card auth-card-wide">
+    <!-- Header -->
+    <div class="auth-header">
+      <a href="index.html" class="auth-logo">
+        <img src="assets/images/logo.svg" alt="LeFun Logo">
+      </a>
+      <h1 class="auth-title">Create Your Account</h1>
+      <p class="auth-subtitle">Join thousands of students and teachers on LeFun</p>
+    </div>
+
+    <!-- Role Tabs -->
+    <div class="nav-pills-auth" role="tablist">
+      <button class="nav-link active" id="tab-student-btn" onclick="switchRegTab('student')">
+        <i class="fa-solid fa-graduation-cap me-1"></i> Student
+      </button>
+      <button class="nav-link" id="tab-parent-btn" onclick="switchRegTab('parent')">
+        <i class="fa-solid fa-user-group me-1"></i> Parent
+      </button>
+      <button class="nav-link" id="tab-contributor-btn" onclick="switchRegTab('contributor')">
+        <i class="fa-solid fa-chalkboard-user me-1"></i> Contributor
+      </button>
+      <button class="nav-link" id="tab-admin-btn" onclick="switchRegTab('admin')">
+        <i class="fa-solid fa-shield-halved me-1"></i> Admin
+      </button>
+    </div>
+
+    <!-- STUDENT REGISTRATION FORM -->
+    <form id="studentRegForm" onsubmit="handleStudentRegister(event)">
+      <div class="row g-3">
+        <div class="col-md-6">
+          <label class="form-label" for="stuFullName">Full Name *</label>
+          <input type="text" class="form-control" id="stuFullName" placeholder="e.g. Rahul Sharma" required>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label" for="stuUsername">Username *</label>
+          <input type="text" class="form-control" id="stuUsername" placeholder="e.g. rahul_s" required>
+        </div>
+
+        <div class="col-md-8">
+          <label class="form-label" for="stuSchool">School Name *</label>
+          <input type="text" class="form-control" id="stuSchool" placeholder="e.g. St. Joseph Higher Secondary School" required>
+        </div>
+        <div class="col-md-4">
+          <label class="form-label" for="stuStandard">Standard / Class *</label>
+          <select class="form-select" id="stuStandard" required>
+            <option value="Class 5">Class 5</option>
+            <option value="Class 6">Class 6</option>
+            <option value="Class 7">Class 7</option>
+            <option value="Class 8" selected>Class 8</option>
+            <option value="Class 9">Class 9</option>
+          </select>
+        </div>
+
+        <div class="col-md-6">
+          <label class="form-label" for="stuEmail">Email Address *</label>
+          <input type="email" class="form-control" id="stuEmail" placeholder="student@example.com" required>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label" for="stuParentMobile">Parent Mobile Number *</label>
+          <input type="tel" class="form-control" id="stuParentMobile" placeholder="+91 98765 43210" required>
+        </div>
+
+        <div class="col-md-6">
+          <label class="form-label" for="stuPassword">Password *</label>
+          <input type="password" class="form-control" id="stuPassword" placeholder="Minimum 6 characters" minlength="6" required>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label" for="stuConfirmPass">Confirm Password *</label>
+          <input type="password" class="form-control" id="stuConfirmPass" placeholder="Repeat password" minlength="6" required>
+        </div>
+
+        <div class="col-12">
+          <div class="form-check">
+            <input class="form-check-input" type="checkbox" id="stuTerms" required checked>
+            <label class="form-check-label text-muted small" for="stuTerms">
+              I agree to the <a href="#" class="text-decoration-none">Terms of Service</a> & <a href="#" class="text-decoration-none">Honor Code</a>.
+            </label>
+          </div>
+        </div>
+
+        <div class="col-12 mt-4">
+          <button type="submit" class="btn btn-purple w-100 py-2">
+            <span>Create Student Account</span> <i class="fa-solid fa-arrow-right"></i>
+          </button>
+        </div>
+      </div>
+    </form>
+
+    <!-- PARENT REGISTRATION FORM -->
+    <form id="parentRegForm" class="d-none" onsubmit="handleParentRegister(event)">
+      <div class="row g-3">
+        <div class="col-md-6">
+          <label class="form-label" for="parFullName">Full Name *</label>
+          <input type="text" class="form-control" id="parFullName" placeholder="e.g. Rajesh Kumar" required>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label" for="parUsername">Username *</label>
+          <input type="text" class="form-control" id="parUsername" placeholder="e.g. rajesh_k" required>
+        </div>
+
+        <div class="col-md-6">
+          <label class="form-label" for="parEmail">Email Address *</label>
+          <input type="email" class="form-control" id="parEmail" placeholder="parent@example.com" required>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label" for="parMobile">Mobile Number *</label>
+          <input type="tel" class="form-control" id="parMobile" placeholder="+91 98450 11223" required>
+        </div>
+
+        <div class="col-md-6">
+          <label class="form-label" for="parPassword">Password *</label>
+          <input type="password" class="form-control" id="parPassword" placeholder="Minimum 6 characters" minlength="6" required>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label" for="parConfirmPass">Confirm Password *</label>
+          <input type="password" class="form-control" id="parConfirmPass" placeholder="Repeat password" minlength="6" required>
+        </div>
+
+        <div class="col-12 mt-4">
+          <button type="submit" class="btn btn-purple w-100 py-2">
+            <span>Create Parent Account</span> <i class="fa-solid fa-arrow-right"></i>
+          </button>
+        </div>
+      </div>
+    </form>
+
+    <!-- CONTRIBUTOR REGISTRATION FORM -->
+    <form id="contributorRegForm" class="d-none" onsubmit="handleContributorRegister(event)">
+      <div class="row g-3">
+        <div class="col-md-6">
+          <label class="form-label" for="conFullName">Full Name *</label>
+          <input type="text" class="form-control" id="conFullName" placeholder="e.g. Dr. Ramesh Iyer" required>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label" for="conUsername">Username *</label>
+          <input type="text" class="form-control" id="conUsername" placeholder="e.g. ramesh_iyer" required>
+        </div>
+
+        <div class="col-md-6">
+          <label class="form-label" for="conEmail">Email Address *</label>
+          <input type="email" class="form-control" id="conEmail" placeholder="educator@domain.edu" required>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label" for="conMobile">Mobile Number *</label>
+          <input type="tel" class="form-control" id="conMobile" placeholder="+91 94440 99887" required>
+        </div>
+
+        <div class="col-12">
+          <label class="form-label" for="conQualification">Qualification / Organisation *</label>
+          <input type="text" class="form-control" id="conQualification" placeholder="e.g. M.Sc. Mathematics, Senior Teacher at Kendra Vidyalaya" required>
+        </div>
+
+        <div class="col-md-6">
+          <label class="form-label" for="conPassword">Password *</label>
+          <input type="password" class="form-control" id="conPassword" placeholder="Minimum 6 characters" minlength="6" required>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label" for="conConfirmPass">Confirm Password *</label>
+          <input type="password" class="form-control" id="conConfirmPass" placeholder="Repeat password" minlength="6" required>
+        </div>
+
+        <div class="col-12 mt-4">
+          <button type="submit" class="btn btn-purple w-100 py-2">
+            <span>Create Contributor Account</span> <i class="fa-solid fa-arrow-right"></i>
+          </button>
+        </div>
+      </div>
+    </form>
+
+    <!-- ADMIN NOTICE -->
+    <div id="adminNotice" class="d-none text-center py-4">
+      <div class="mb-3">
+        <i class="fa-solid fa-shield-halved text-danger" style="font-size: 3rem;"></i>
+      </div>
+      <h4 class="fw-bold text-dark mb-2">Restricted Administrator Access</h4>
+      <p class="text-muted small mx-auto" style="max-width: 440px;">
+        Public administrator registration is disabled for institutional security. For testing and demonstration, please log in with the pre-provisioned demo administrator account.
+      </p>
+      <div class="p-3 bg-light rounded-3 d-inline-block text-start mb-3 border">
+        <div><strong>Username:</strong> <code>admin</code></div>
+        <div><strong>Password:</strong> <code>admin123</code></div>
+      </div>
+      <div>
+        <a href="login.html?role=admin" class="btn btn-purple px-4">
+          Go to Admin Login <i class="fa-solid fa-arrow-right-to-bracket ms-1"></i>
+        </a>
+      </div>
+    </div>
+
+    <div class="auth-footer mt-4">
+      Already have an account? <a href="login.html" class="fw-bold">Sign In</a>
+    </div>
+  </div>
+
+  <!-- Scripts -->
+  <script src="assets/js/data.js"></script>
+  <script src="assets/js/storage.js"></script>
+  <script src="assets/js/auth.js"></script>
+  <script src="assets/js/app.js"></script>
+
+  <script>
+    function switchRegTab(role) {
+      document.querySelectorAll('.nav-pills-auth .nav-link').forEach(btn => btn.classList.remove('active'));
+      document.getElementById(`tab-${role}-btn`).classList.add('active');
+
+      document.getElementById('studentRegForm').classList.toggle('d-none', role !== 'student');
+      document.getElementById('parentRegForm').classList.toggle('d-none', role !== 'parent');
+      document.getElementById('contributorRegForm').classList.toggle('d-none', role !== 'contributor');
+      document.getElementById('adminNotice').classList.toggle('d-none', role !== 'admin');
+    }
+
+    async function handleStudentRegister(e) {
+      e.preventDefault();
+      const pass = document.getElementById('stuPassword').value;
+      const cpass = document.getElementById('stuConfirmPass').value;
+
+      if (pass !== cpass) {
+        showToast('Password Mismatch', 'Passwords do not match. Please re-check.', 'error');
+        return;
+      }
+
+      const data = {
+        fullName: document.getElementById('stuFullName').value,
+        username: document.getElementById('stuUsername').value,
+        schoolName: document.getElementById('stuSchool').value,
+        standard: document.getElementById('stuStandard').value,
+        email: document.getElementById('stuEmail').value,
+        parentMobile: document.getElementById('stuParentMobile').value,
+        password: pass
+      };
+
+      const res = await AuthService.registerStudent(data);
+      if (res.success) {
+        showToast('Account Created!', `Welcome to LeFun, ${res.user.fullName}! Launching your dashboard...`, 'success');
+        setTimeout(() => {
+          window.location.href = 'student/dashboard.html';
+        }, 1000);
+      } else {
+        showToast('Registration Error', res.message, 'error');
+      }
+    }
+
+    async function handleParentRegister(e) {
+      e.preventDefault();
+      const pass = document.getElementById('parPassword').value;
+      const cpass = document.getElementById('parConfirmPass').value;
+
+      if (pass !== cpass) {
+        showToast('Password Mismatch', 'Passwords do not match. Please re-check.', 'error');
+        return;
+      }
+
+      const data = {
+        fullName: document.getElementById('parFullName').value,
+        username: document.getElementById('parUsername').value,
+        email: document.getElementById('parEmail').value,
+        mobile: document.getElementById('parMobile').value,
+        password: pass
+      };
+
+      const res = await AuthService.registerParent(data);
+      if (res.success) {
+        showToast('Account Created!', `Welcome, ${res.user.fullName}! Opening Parent Portal...`, 'success');
+        setTimeout(() => {
+          window.location.href = 'parent/dashboard.html';
+        }, 1000);
+      } else {
+        showToast('Registration Error', res.message, 'error');
+      }
+    }
+
+    async function handleContributorRegister(e) {
+      e.preventDefault();
+      const pass = document.getElementById('conPassword').value;
+      const cpass = document.getElementById('conConfirmPass').value;
+
+      if (pass !== cpass) {
+        showToast('Password Mismatch', 'Passwords do not match. Please re-check.', 'error');
+        return;
+      }
+
+      const data = {
+        fullName: document.getElementById('conFullName').value,
+        username: document.getElementById('conUsername').value,
+        email: document.getElementById('conEmail').value,
+        mobile: document.getElementById('conMobile').value,
+        qualification: document.getElementById('conQualification').value,
+        password: pass
+      };
+
+      const res = await AuthService.registerContributor(data);
+      if (res.success) {
+        showToast('Account Created!', `Welcome, ${res.user.fullName}! Opening Contributor Portal...`, 'success');
+        setTimeout(() => {
+          window.location.href = 'contributor/dashboard.html';
+        }, 1000);
+      } else {
+        showToast('Registration Error', res.message, 'error');
+      }
+    }
+  </script>
+</body>
+</html>

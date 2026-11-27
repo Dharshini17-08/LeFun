@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Parent Dashboard – LeFun</title>
+  
+  <!-- Bootstrap 5 CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <!-- Font Awesome 6 Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <!-- Core Design System -->
+  <link rel="stylesheet" href="../assets/css/main.css">
+  <link rel="stylesheet" href="../assets/css/dashboard.css">
+</head>
+<body>
+
+  <div id="toast-container"></div>
+
+  <div class="app-layout">
+    <!-- PARENT SIDEBAR -->
+    <aside class="app-sidebar">
+      <div class="sidebar-header">
+        <a href="dashboard.html" class="sidebar-brand">
+          <img src="../assets/images/logo-white.svg" alt="LeFun Logo">
+        </a>
+        <button class="sidebar-close-btn"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+
+      <div class="sidebar-menu-wrapper">
+        <div class="sidebar-section-title">Parental Controls</div>
+        <ul class="sidebar-nav">
+          <li class="sidebar-nav-item"><a href="dashboard.html" class="nav-link active"><i class="fa-solid fa-chart-line"></i><span>Dashboard</span></a></li>
+          <li class="sidebar-nav-item"><a href="child-progress.html" class="nav-link"><i class="fa-solid fa-chart-pie"></i><span>Child Progress</span></a></li>
+          <li class="sidebar-nav-item"><a href="quiz-performance.html" class="nav-link"><i class="fa-solid fa-square-poll-vertical"></i><span>Quiz Reports</span></a></li>
+          <li class="sidebar-nav-item"><a href="achievements.html" class="nav-link"><i class="fa-solid fa-award"></i><span>Achievements</span></a></li>
+          <li class="sidebar-nav-item"><a href="competition-results.html" class="nav-link"><i class="fa-solid fa-trophy"></i><span>Competitions</span></a></li>
+          <li class="sidebar-nav-item"><a href="notifications.html" class="nav-link"><i class="fa-solid fa-bell"></i><span>Alerts</span><span class="badge-pill">3</span></a></li>
+        </ul>
+        <div class="sidebar-section-title">Settings</div>
+        <ul class="sidebar-nav">
+          <li class="sidebar-nav-item"><a href="settings.html" class="nav-link"><i class="fa-solid fa-gear"></i><span>Settings</span></a></li>
+          <li class="sidebar-nav-item"><a href="../index.html" class="nav-link"><i class="fa-solid fa-globe"></i><span>Public Site</span></a></li>
+        </ul>
+      </div>
+
+      <div class="sidebar-footer">
+        <div class="user-mini-card">
+          <img src="../assets/images/avatar-parent.svg" alt="Avatar" class="user-mini-avatar">
+          <div class="user-mini-info">
+            <div class="user-mini-name">Robert Morgan</div>
+            <div class="user-mini-role">Parent Account</div>
+          </div>
+          <button class="user-mini-logout" onclick="App.logoutUser()"><i class="fa-solid fa-right-from-bracket"></i></button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- MAIN APP CONTENT -->
+    <div class="app-main">
+      <header class="app-topbar">
+        <div class="topbar-left">
+          <button class="sidebar-toggle-btn"><i class="fa-solid fa-bars"></i></button>
+          <div class="topbar-search-box">
+            <i class="fa-solid fa-magnifying-glass"></i>
+            <input type="text" class="topbar-search-input" placeholder="Search child progress and alerts...">
+          </div>
+        </div>
+        <div class="topbar-right">
+          <a href="notifications.html" class="topbar-icon-btn">
+            <i class="fa-regular fa-bell"></i>
+            <span class="notification-badge"></span>
+          </a>
+          <div class="dropdown">
+            <div class="user-profile-chip dropdown-toggle" data-bs-toggle="dropdown">
+              <img src="../assets/images/avatar-parent.svg" alt="Parent">
+              <div class="user-profile-chip-info">
+                <span class="user-profile-chip-name">Robert Morgan</span>
+                <span class="user-profile-chip-sub">PARENT • Monitoring Alex</span>
+              </div>
+            </div>
+            <ul class="dropdown-menu dropdown-menu-end shadow-sm border-0 rounded-3 mt-2">
+              <li class="dropdown-header text-uppercase small" style="font-size:0.7rem;">Quick Switch</li>
+              <li><button class="dropdown-item py-1 text-secondary" onclick="switchDemoRole('student')">👨‍🎓 Student Portal</button></li>
+              <li><button class="dropdown-item py-1 text-secondary" onclick="switchDemoRole('contributor')">👩‍🏫 Contributor Portal</button></li>
+              <li><button class="dropdown-item py-1 text-secondary" onclick="switchDemoRole('admin')">🛡️ Admin Portal</button></li>
+              <li class="dropdown-divider"></li>
+              <li><button class="dropdown-item py-2 text-danger" onclick="App.logoutUser()"><i class="fa-solid fa-power-off me-2"></i> Log Out</button></li>
+            </ul>
+          </div>
+        </div>
+      </header>
+
+      <main class="app-content">
+        <!-- Child Header Card -->
+        <div class="card-custom mb-4" style="background: linear-gradient(135deg, #FAF7FF 0%, #F3ECFF 100%);">
+          <div class="d-flex flex-wrap align-items-center justify-content-between gap-3">
+            <div class="d-flex align-items-center gap-3">
+              <img src="../assets/images/avatar-student.svg" alt="Alex" width="60" height="60" class="rounded-circle border border-primary border-2">
+              <div>
+                <span class="badge-custom badge-purple mb-1">Linked Student</span>
+                <h3 class="fw-bold text-dark mb-0" id="childName">Alex Morgan</h3>
+                <div class="text-muted small" id="childSchool">Green Valley Public School • Class 8</div>
+              </div>
+            </div>
+            <div class="d-flex align-items-center gap-2">
+              <a href="child-progress.html" class="btn btn-purple btn-sm">
+                <i class="fa-solid fa-chart-pie me-1"></i> Full Learning Analysis
+              </a>
+              <a href="quiz-performance.html" class="btn btn-outline-purple btn-sm">
+                <i class="fa-solid fa-square-poll-vertical me-1"></i> Quiz Records
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <!-- 4 KPI Metrics -->
+        <div class="stats-grid-4">
+          <div class="stat-card">
+            <div class="stat-icon-wrapper stat-icon-streak"><i class="fa-solid fa-fire"></i></div>
+            <div class="stat-info">
+              <div class="stat-label">Learning Streak</div>
+              <div class="stat-value" id="childStreak">5 Days</div>
+              <div class="stat-subtext"><i class="fa-solid fa-circle-check"></i> Consistent habit</div>
+            </div>
+          </div>
+
+          <div class="stat-card">
+            <div class="stat-icon-wrapper stat-icon-xp"><i class="fa-solid fa-star"></i></div>
+            <div class="stat-info">
+              <div class="stat-label">Accumulated XP</div>
+              <div class="stat-value" id="childXP">1,250 XP</div>
+              <div class="stat-subtext" style="color: #CA8A04;">Level 3 Scholar</div>
+            </div>
+          </div>
+
+          <div class="stat-card">
+            <div class="stat-icon-wrapper" style="background: #ECFDF5; color: #059669;"><i class="fa-solid fa-bullseye"></i></div>
+            <div class="stat-info">
+              <div class="stat-label">Avg Quiz Score</div>
+              <div class="stat-value" id="childAvgScore">95%</div>
+              <div class="stat-subtext text-success"><i class="fa-solid fa-arrow-up"></i> +4% this month</div>
+            </div>
+          </div>
+
+          <div class="stat-card">
+            <div class="stat-icon-wrapper stat-icon-badges"><i class="fa-solid fa-award"></i></div>
+            <div class="stat-info">
+              <div class="stat-label">Badges Unlocked</div>
+              <div class="stat-value" id="childBadgesCount">8</div>
+              <div class="stat-subtext text-primary">Top 10% in class</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Charts Grid -->
+        <div class="row g-4 mb-4">
+          <!-- Subject Mastery Radar Chart -->
+          <div class="col-lg-6">
+            <div class="card-custom h-100">
+              <div class="d-flex align-items-center justify-content-between mb-3">
+                <h5 class="fw-bold text-dark mb-0"><i class="fa-solid fa-chart-radar text-primary me-2"></i> Subject Competency Radar</h5>
+                <span class="badge-custom badge-purple">Class 8 Syllabus</span>
+              </div>
+              <div style="height: 280px; position: relative;">
+                <canvas id="subjectMasteryChart"></canvas>
+              </div>
+            </div>
+          </div>
+
+          <!-- Study Time Trend Line Chart -->
+          <div class="col-lg-6">
+            <div class="card-custom h-100">
+              <div class="d-flex align-items-center justify-content-between mb-3">
+                <h5 class="fw-bold text-dark mb-0"><i class="fa-solid fa-clock text-success me-2"></i> Weekly Study Hours</h5>
+                <span class="badge-custom badge-success">11.5 Total Hours</span>
+              </div>
+              <div style="height: 280px; position: relative;">
+                <canvas id="studyTimeChart"></canvas>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Recent Activities & Alerts -->
+        <div class="row g-4">
+          <div class="col-lg-7">
+            <div class="card-custom h-100">
+              <div class="d-flex align-items-center justify-content-between mb-3">
+                <h5 class="fw-bold text-dark mb-0"><i class="fa-solid fa-clock-rotate-left text-primary me-2"></i> Recent Learning Log</h5>
+                <a href="child-progress.html" class="small fw-bold text-primary">View Detailed Progress</a>
+              </div>
+              <div id="recentActivityList">
+                <!-- Dynamically populated -->
+              </div>
+            </div>
+          </div>
+
+          <div class="col-lg-5">
+            <div class="card-custom h-100">
+              <h5 class="fw-bold text-dark mb-3"><i class="fa-solid fa-bullhorn text-warning me-2"></i> Teacher & System Feedback</h5>
+              <div class="p-3 bg-light rounded-3 mb-3 border-start border-primary border-3">
+                <div class="fw-bold text-dark small mb-1">Strong Focus in Science</div>
+                <p class="text-muted small mb-0">Alex completed the 'Light and Reflection' chapter with a perfect 100% quiz score on the first attempt!</p>
+              </div>
+              <div class="p-3 bg-light rounded-3 border-start border-warning border-3">
+                <div class="fw-bold text-dark small mb-1">Upcoming Inter-School Olympiad</div>
+                <p class="text-muted small mb-0">Alex is enrolled in the National Science & Math Olympiad scheduled in 9 days. Encourage daily revision.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- Scripts -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="../assets/js/data.js"></script>
+  <script src="../assets/js/storage.js"></script>
+  <script src="../assets/js/auth.js"></script>
+  <script src="../assets/js/app.js"></script>
+  <script src="../assets/js/parent.js"></script>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      ParentApp.initDashboard();
+    });
+  </script>
+</body>
+</html>

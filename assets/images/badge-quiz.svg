@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 80" fill="none">
+  <circle cx="40" cy="40" r="38" fill="#FDF4FF" stroke="#A855F7" stroke-width="3"/>
+  <circle cx="40" cy="40" r="28" fill="#F3E8FF"/>
+  <text x="40" y="42" text-anchor="middle" font-family="'Segoe UI', sans-serif" font-size="24" font-weight="900" fill="#7E22CE">?</text>
+  <text x="40" y="60" text-anchor="middle" font-family="'Segoe UI', sans-serif" font-size="9" font-weight="700" fill="#6B21A8">QUIZ WHIZ</text>
+</svg>

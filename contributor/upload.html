@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Upload Content – LeFun Contributor Portal</title>
+  
+  <!-- Bootstrap 5 CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <!-- Font Awesome 6 Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <!-- Core Design System -->
+  <link rel="stylesheet" href="../assets/css/main.css">
+  <link rel="stylesheet" href="../assets/css/dashboard.css">
+  
+  <style>
+    .upload-dropzone {
+      border: 2px dashed #D0C2F2;
+      border-radius: var(--radius-lg);
+      padding: 2rem 1.5rem;
+      text-align: center;
+      background: #FAF8FF;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+    .upload-dropzone:hover {
+      border-color: var(--color-primary-purple);
+      background: #F4EEFF;
+    }
+    .thumbnail-preview-img {
+      max-width: 100%;
+      height: 160px;
+      object-fit: cover;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--color-border);
+      display: none;
+    }
+  </style>
+</head>
+<body>
+
+  <div id="toast-container"></div>
+
+  <div class="app-layout">
+    <!-- SIDEBAR -->
+    <aside class="app-sidebar">
+      <div class="sidebar-header">
+        <a href="dashboard.html" class="sidebar-brand">
+          <img src="../assets/images/logo-white.svg" alt="LeFun Logo">
+        </a>
+        <button class="sidebar-close-btn"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+
+      <div class="sidebar-menu-wrapper">
+        <div class="sidebar-section-title">Contributor Menu</div>
+        <ul class="sidebar-nav">
+          <li class="sidebar-nav-item"><a href="dashboard.html" class="nav-link"><i class="fa-solid fa-house"></i><span>Dashboard</span></a></li>
+          <li class="sidebar-nav-item"><a href="upload.html" class="nav-link active"><i class="fa-solid fa-cloud-arrow-up"></i><span>Upload Content</span></a></li>
+          <li class="sidebar-nav-item"><a href="my-submissions.html" class="nav-link"><i class="fa-solid fa-folder-open"></i><span>My Submissions</span></a></li>
+          <li class="sidebar-nav-item"><a href="profile.html" class="nav-link"><i class="fa-solid fa-user-tie"></i><span>Educator Profile</span></a></li>
+        </ul>
+        <div class="sidebar-section-title">Navigation</div>
+        <ul class="sidebar-nav">
+          <li class="sidebar-nav-item"><a href="../index.html" class="nav-link"><i class="fa-solid fa-globe"></i><span>Public Site</span></a></li>
+        </ul>
+      </div>
+
+      <div class="sidebar-footer">
+        <div class="user-mini-card">
+          <img src="../assets/images/avatar-contributor.svg" alt="Avatar" class="user-mini-avatar">
+          <div class="user-mini-info">
+            <div class="user-mini-name">Dr. Neha Sharma</div>
+            <div class="user-mini-role">Content Contributor</div>
+          </div>
+          <button class="user-mini-logout" onclick="App.logoutUser()"><i class="fa-solid fa-right-from-bracket"></i></button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- MAIN APP CONTENT -->
+    <div class="app-main">
+      <header class="app-topbar">
+        <div class="topbar-left">
+          <button class="sidebar-toggle-btn"><i class="fa-solid fa-bars"></i></button>
+          <div class="topbar-search-box">
+            <i class="fa-solid fa-magnifying-glass"></i>
+            <input type="text" class="topbar-search-input" placeholder="Search my uploaded lessons...">
+          </div>
+        </div>
+        <div class="topbar-right">
+          <div class="user-profile-chip">
+            <img src="../assets/images/avatar-contributor.svg" alt="Contributor">
+            <div class="user-profile-chip-info">
+              <span class="user-profile-chip-name">Dr. Neha Sharma</span>
+              <span class="user-profile-chip-sub">CONTRIBUTOR • Physics & Sci</span>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <main class="app-content">
+        <!-- Breadcrumb -->
+        <ul class="breadcrumb-custom">
+          <li><a href="dashboard.html">Contributor Portal</a></li>
+          <li class="separator"><i class="fa-solid fa-chevron-right"></i></li>
+          <li>Upload Educational Content</li>
+        </ul>
+
+        <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
+          <div>
+            <h2 class="fw-bold text-dark mb-1">Submit Educational Learning Material</h2>
+            <p class="text-muted small mb-0">Fill out syllabus mapping, upload media, and submit for Academic Board review.</p>
+          </div>
+        </div>
+
+        <div class="row g-4">
+          <div class="col-lg-8">
+            <div class="card-custom">
+              <form id="contentUploadForm" onsubmit="handleUploadSubmit(event)">
+                <div class="row g-3">
+                  <!-- Title -->
+                  <div class="col-12">
+                    <label class="form-label" for="upTitle">Lesson / Content Title *</label>
+                    <input type="text" class="form-control" id="upTitle" placeholder="e.g. Wave Optics: Young's Double Slit Experiment Simulation" required>
+                  </div>
+
+                  <!-- Description -->
+                  <div class="col-12">
+                    <label class="form-label" for="upDescription">Lesson Description & Learning Objectives *</label>
+                    <textarea class="form-control" id="upDescription" rows="3" placeholder="Provide a thorough summary of the concepts, formulas, and visual demonstrations covered." required></textarea>
+                  </div>
+
+                  <!-- Standard -->
+                  <div class="col-md-4">
+                    <label class="form-label" for="upStandard">Standard / Class *</label>
+                    <select class="form-select" id="upStandard" required>
+                      <option value="Class 5">Class 5</option>
+                      <option value="Class 6">Class 6</option>
+                      <option value="Class 7">Class 7</option>
+                      <option value="Class 8" selected>Class 8</option>
+                      <option value="Class 9">Class 9</option>
+                    </select>
+                  </div>
+
+                  <!-- Subject -->
+                  <div class="col-md-4">
+                    <label class="form-label" for="upSubject">Subject *</label>
+                    <select class="form-select" id="upSubject" onchange="updateChapterOptions(this.value)" required>
+                      <option value="Science" selected>Science</option>
+                      <option value="Mathematics">Mathematics</option>
+                      <option value="English">English</option>
+                      <option value="Social Studies">Social Studies</option>
+                    </select>
+                  </div>
+
+                  <!-- Content Type -->
+                  <div class="col-md-4">
+                    <label class="form-label" for="upType">Content Type *</label>
+                    <select class="form-select" id="upType" required>
+                      <option value="Video Lesson" selected>Video Lesson</option>
+                      <option value="Interactive Worksheet">Interactive Worksheet</option>
+                      <option value="Practice Assessment">Practice Assessment</option>
+                      <option value="Study PDF Notes">Study PDF Notes</option>
+                    </select>
+                  </div>
+
+                  <!-- Chapter -->
+                  <div class="col-md-6">
+                    <label class="form-label" for="upChapter">Chapter Name *</label>
+                    <input type="text" class="form-control" id="upChapter" placeholder="e.g. Light, Reflection & Refraction" required value="Light, Reflection & Refraction">
+                  </div>
+
+                  <!-- Topic -->
+                  <div class="col-md-6">
+                    <label class="form-label" for="upTopic">Topic Name *</label>
+                    <input type="text" class="form-control" id="upTopic" placeholder="e.g. Ray Tracing in Concave Mirrors" required value="Spherical Mirrors & Focal Length">
+                  </div>
+
+                  <!-- Video URL or Video File -->
+                  <div class="col-12">
+                    <label class="form-label" for="upVideoUrl">Educational Video Embed URL or Cloud Link</label>
+                    <div class="input-group">
+                      <span class="input-group-text input-group-text-custom"><i class="fa-solid fa-link"></i></span>
+                      <input type="url" class="form-control input-with-icon" id="upVideoUrl" placeholder="https://www.youtube.com/watch?v=... or https://www.youtube-nocookie.com/embed/..." value="https://www.youtube-nocookie.com/embed/1sIWez9HAbA">
+                    </div>
+                    <div class="mt-1 d-flex flex-wrap gap-2 align-items-center">
+                      <span class="small text-muted" style="font-size:0.75rem;">Quick Presets:</span>
+                      <button type="button" class="btn btn-sm btn-outline-secondary py-0 px-2 small" style="font-size:0.75rem" onclick="document.getElementById('upVideoUrl').value='https://www.youtube-nocookie.com/embed/1sIWez9HAbA'">Spherical Mirrors</button>
+                      <button type="button" class="btn btn-sm btn-outline-secondary py-0 px-2 small" style="font-size:0.75rem" onclick="document.getElementById('upVideoUrl').value='https://www.youtube-nocookie.com/embed/l3XzepN03KQ'">Linear Equations</button>
+                      <button type="button" class="btn btn-sm btn-outline-secondary py-0 px-2 small" style="font-size:0.75rem" onclick="document.getElementById('upVideoUrl').value='https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4'">Direct MP4 Stream</button>
+                    </div>
+                  </div>
+
+                  <!-- Learning Material Upload Simulation -->
+                  <div class="col-md-6">
+                    <label class="form-label">Learning Material Document (PDF/DOCX)</label>
+                    <div class="upload-dropzone" onclick="document.getElementById('pdfFileInput').click()">
+                      <i class="fa-solid fa-file-pdf text-danger mb-2" style="font-size: 2rem;"></i>
+                      <div class="fw-bold small text-dark" id="pdfFileName">Select or Drop Study PDF</div>
+                      <div class="small text-muted" style="font-size:0.75rem;">Max size: 25MB • PDF, DOCX</div>
+                      <input type="file" id="pdfFileInput" class="d-none" accept=".pdf,.doc,.docx" onchange="handleFileSelected(this, 'pdfFileName')">
+                    </div>
+                  </div>
+
+                  <!-- Thumbnail Image with Preview -->
+                  <div class="col-md-6">
+                    <label class="form-label">Lesson Cover Thumbnail</label>
+                    <div class="upload-dropzone" onclick="document.getElementById('thumbFileInput').click()">
+                      <i class="fa-solid fa-image text-primary mb-2" style="font-size: 2rem;"></i>
+                      <div class="fw-bold small text-dark" id="thumbFileName">Select Cover Image</div>
+                      <div class="small text-muted" style="font-size:0.75rem;">JPG, PNG, WebP • 16:9 recommended</div>
+                      <input type="file" id="thumbFileInput" class="d-none" accept="image/*" onchange="handleThumbSelected(this)">
+                    </div>
+                  </div>
+
+                  <!-- Submit button -->
+                  <div class="col-12 pt-3">
+                    <button type="submit" class="btn btn-purple px-4 py-2">
+                      <i class="fa-solid fa-paper-plane me-1"></i> Submit for Admin Review
+                    </button>
+                    <a href="dashboard.html" class="btn btn-outline-secondary px-3 py-2 ms-2">Cancel</a>
+                  </div>
+                </div>
+              </form>
+            </div>
+          </div>
+
+          <!-- Preview Sidebar -->
+          <div class="col-lg-4">
+            <div class="card-custom">
+              <h5 class="fw-bold text-dark mb-3"><i class="fa-solid fa-eye text-primary me-2"></i> Live Preview Card</h5>
+              
+              <div class="border rounded-3 p-3 bg-light">
+                <img id="previewThumbImg" src="../assets/images/logo.svg" alt="Thumbnail Preview" class="thumbnail-preview-img w-100 mb-2">
+                <div class="d-flex align-items-center justify-content-between mb-2">
+                  <span class="badge bg-purple text-primary" id="previewBadge">Science • Class 8</span>
+                  <span class="badge bg-warning-subtle text-warning">Pending Review</span>
+                </div>
+                <h6 class="fw-bold text-dark mb-1" id="previewTitle">Lesson Title Preview</h6>
+                <p class="small text-muted mb-2" id="previewDesc">Description will preview here as you type...</p>
+                <div class="small text-muted border-top pt-2" id="previewTopic">
+                  <i class="fa-solid fa-bookmark text-primary me-1"></i> Topic: Spherical Mirrors
+                </div>
+              </div>
+
+              <div class="alert alert-info mt-3 small mb-0">
+                <i class="fa-solid fa-shield-halved me-1"></i> All submissions are vetted by the Academic Board prior to student portal publication.
+              </div>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- Scripts -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="../assets/js/data.js"></script>
+  <script src="../assets/js/storage.js"></script>
+  <script src="../assets/js/syllabus-patch.js"></script>
+  <script src="../assets/js/auth.js"></script>
+  <script src="../assets/js/app.js"></script>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      AuthService.requireAuth(['contributor']);
+      setupLivePreview();
+    });
+
+    function setupLivePreview() {
+      const titleInput = document.getElementById('upTitle');
+      const descInput = document.getElementById('upDescription');
+      const subSelect = document.getElementById('upSubject');
+      const stdSelect = document.getElementById('upStandard');
+      const topicInput = document.getElementById('upTopic');
+
+      titleInput.addEventListener('input', () => {
+        document.getElementById('previewTitle').textContent = titleInput.value || 'Lesson Title Preview';
+      });
+      descInput.addEventListener('input', () => {
+        document.getElementById('previewDesc').textContent = descInput.value || 'Description will preview here...';
+      });
+      topicInput.addEventListener('input', () => {
+        document.getElementById('previewTopic').innerHTML = `<i class="fa-solid fa-bookmark text-primary me-1"></i> Topic: ${topicInput.value || 'Topic'}`;
+      });
+      function updateBadge() {
+        document.getElementById('previewBadge').textContent = `${subSelect.value} • ${stdSelect.value}`;
+      }
+      subSelect.addEventListener('change', updateBadge);
+      stdSelect.addEventListener('change', updateBadge);
+    }
+
+    function handleFileSelected(input, targetId) {
+      if (input.files && input.files[0]) {
+        document.getElementById(targetId).textContent = `Attached: ${input.files[0].name}`;
+        showToast('File Attached', input.files[0].name, 'info');
+      }
+    }
+
+    function handleThumbSelected(input) {
+      if (input.files && input.files[0]) {
+        const file = input.files[0];
+        document.getElementById('thumbFileName').textContent = file.name;
+
+        const reader = new FileReader();
+        reader.onload = function(e) {
+          const img = document.getElementById('previewThumbImg');
+          img.src = e.target.result;
+          img.style.display = 'block';
+        };
+        reader.readAsDataURL(file);
+        showToast('Image Loaded', 'Thumbnail preview updated!', 'success');
+      }
+    }
+
+    function updateChapterOptions(subject) {
+      const defaultChapters = {
+        'Mathematics': 'Linear Equations in Two Variables',
+        'Science': 'Light, Reflection & Refraction',
+        'English': 'Grammar: Active and Passive Voice',
+        'Social Studies': 'Resources and Sustainable Development'
+      };
+      document.getElementById('upChapter').value = defaultChapters[subject] || 'Chapter 1';
+    }
+
+    function formatEmbedUrl(url) {
+      if (!url) return 'https://www.youtube-nocookie.com/embed/1sIWez9HAbA';
+      if (url.includes('watch?v=')) {
+        const id = url.split('watch?v=')[1]?.split('&')[0];
+        return `https://www.youtube-nocookie.com/embed/${id}`;
+      }
+      if (url.includes('youtu.be/')) {
+        const id = url.split('youtu.be/')[1]?.split('?')[0];
+        return `https://www.youtube-nocookie.com/embed/${id}`;
+      }
+      if (url.includes('youtube.com/embed/')) {
+        return url.replace('youtube.com/embed/', 'youtube-nocookie.com/embed/');
+      }
+      return url;
+    }
+
+    async function handleUploadSubmit(e) {
+      e.preventDefault();
+      const current = StorageService.getCurrentUser();
+      const rawUrl = document.getElementById('upVideoUrl').value.trim();
+
+      const newSubmission = {
+        contributorId: current ? current.id : 'usr_contributor_1',
+        contributorName: current ? current.fullName : 'Dr. Neha Sharma',
+        title: document.getElementById('upTitle').value.trim(),
+        description: document.getElementById('upDescription').value.trim(),
+        standard: document.getElementById('upStandard').value,
+        subject: document.getElementById('upSubject').value,
+        type: document.getElementById('upType').value,
+        chapter: document.getElementById('upChapter').value.trim(),
+        topic: document.getElementById('upTopic').value.trim(),
+        videoUrl: formatEmbedUrl(rawUrl)
+      };
+
+      await StorageService.addSubmission(newSubmission);
+      showToast('Submission Received!', 'Your content has been submitted for Admin Review.', 'success');
+
+      setTimeout(() => {
+        window.location.href = 'my-submissions.html';
+      }, 1000);
+    }
+  </script>
+</body>
+</html>

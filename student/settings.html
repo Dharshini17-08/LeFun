@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Settings – LeFun</title>
+  
+  <!-- Bootstrap 5 CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <!-- Font Awesome 6 Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <!-- Core Design System -->
+  <link rel="stylesheet" href="../assets/css/main.css">
+  <link rel="stylesheet" href="../assets/css/dashboard.css">
+</head>
+<body>
+
+  <div id="toast-container"></div>
+
+  <div class="app-layout">
+    <!-- SIDEBAR -->
+    <aside class="app-sidebar">
+      <div class="sidebar-header">
+        <a href="dashboard.html" class="sidebar-brand">
+          <img src="../assets/images/logo-white.svg" alt="LeFun Logo">
+        </a>
+        <button class="sidebar-close-btn"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+
+      <div class="sidebar-menu-wrapper">
+        <div class="sidebar-section-title">Main Menu</div>
+        <ul class="sidebar-nav">
+          <li class="sidebar-nav-item"><a href="dashboard.html" class="nav-link"><i class="fa-solid fa-house"></i><span>Dashboard</span></a></li>
+          <li class="sidebar-nav-item"><a href="my-learning.html" class="nav-link"><i class="fa-solid fa-book-open"></i><span>My Learning</span></a></li>
+          <li class="sidebar-nav-item"><a href="quizzes.html" class="nav-link"><i class="fa-solid fa-circle-question"></i><span>Quizzes</span></a></li>
+          <li class="sidebar-nav-item"><a href="achievements.html" class="nav-link"><i class="fa-solid fa-award"></i><span>Achievements</span></a></li>
+          <li class="sidebar-nav-item"><a href="leaderboard.html" class="nav-link"><i class="fa-solid fa-trophy"></i><span>Leaderboard</span></a></li>
+          <li class="sidebar-nav-item"><a href="../competitions/index.html" class="nav-link"><i class="fa-solid fa-flag-checkered"></i><span>Competitions</span></a></li>
+        </ul>
+        <div class="sidebar-section-title">Preferences</div>
+        <ul class="sidebar-nav">
+          <li class="sidebar-nav-item"><a href="settings.html" class="nav-link active"><i class="fa-solid fa-gear"></i><span>Settings</span></a></li>
+          <li class="sidebar-nav-item"><a href="../index.html" class="nav-link"><i class="fa-solid fa-globe"></i><span>Public Site</span></a></li>
+        </ul>
+      </div>
+
+      <div class="sidebar-footer">
+        <div class="user-mini-card">
+          <img src="../assets/images/avatar-student.svg" alt="Avatar" class="user-mini-avatar">
+          <div class="user-mini-info">
+            <div class="user-mini-name">Alex Morgan</div>
+            <div class="user-mini-role">Student • Class 8</div>
+          </div>
+          <button class="user-mini-logout" onclick="App.logoutUser()"><i class="fa-solid fa-right-from-bracket"></i></button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- MAIN APP CONTENT -->
+    <div class="app-main">
+      <header class="app-topbar">
+        <div class="topbar-left">
+          <button class="sidebar-toggle-btn"><i class="fa-solid fa-bars"></i></button>
+          <div class="topbar-search-box">
+            <i class="fa-solid fa-magnifying-glass"></i>
+            <input type="text" class="topbar-search-input" placeholder="Search settings...">
+          </div>
+        </div>
+        <div class="topbar-right">
+          <div class="user-profile-chip">
+            <img src="../assets/images/avatar-student.svg" alt="Profile">
+            <div class="user-profile-chip-info">
+              <span class="user-profile-chip-name">Alex Morgan</span>
+              <span class="user-profile-chip-sub">STUDENT • Class 8</span>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <main class="app-content">
+        <!-- Breadcrumb -->
+        <ul class="breadcrumb-custom">
+          <li><a href="dashboard.html">Dashboard</a></li>
+          <li class="separator"><i class="fa-solid fa-chevron-right"></i></li>
+          <li>Settings</li>
+        </ul>
+
+        <div class="row g-4" style="max-width: 900px;">
+          <div class="col-12">
+            <div class="card-custom">
+              <h4 class="fw-bold mb-1">Student Profile Settings</h4>
+              <p class="text-muted small mb-4">Manage your personal details, school credentials and guardian contacts.</p>
+
+              <form id="studentSettingsForm" onsubmit="saveStudentSettings(event)">
+                <div class="row g-3">
+                  <div class="col-md-6">
+                    <label class="form-label">Full Name</label>
+                    <input type="text" class="form-control" id="setFullName" required>
+                  </div>
+                  <div class="col-md-6">
+                    <label class="form-label">Username</label>
+                    <input type="text" class="form-control" id="setUsername" readonly disabled>
+                  </div>
+                  <div class="col-md-6">
+                    <label class="form-label">Email Address</label>
+                    <input type="email" class="form-control" id="setEmail" required>
+                  </div>
+                  <div class="col-md-6">
+                    <label class="form-label">Parent Mobile Number</label>
+                    <input type="tel" class="form-control" id="setParentMobile" required>
+                  </div>
+                  <div class="col-md-8">
+                    <label class="form-label">School Name</label>
+                    <input type="text" class="form-control" id="setSchool" required>
+                  </div>
+                  <div class="col-md-4">
+                    <label class="form-label">Standard / Class</label>
+                    <select class="form-select" id="setStandard">
+                      <option value="Class 5">Class 5</option>
+                      <option value="Class 6">Class 6</option>
+                      <option value="Class 7">Class 7</option>
+                      <option value="Class 8">Class 8</option>
+                      <option value="Class 9">Class 9</option>
+                    </select>
+                  </div>
+
+                  <div class="col-12 pt-3">
+                    <button type="submit" class="btn btn-purple">
+                      <i class="fa-solid fa-floppy-disk me-1"></i> Save Changes
+                    </button>
+                  </div>
+                </div>
+              </form>
+            </div>
+          </div>
+
+          <!-- Password Reset Card -->
+          <div class="col-12">
+            <div class="card-custom">
+              <h4 class="fw-bold mb-1">Update Security Password</h4>
+              <p class="text-muted small mb-4">Choose a strong password with letters and numbers.</p>
+
+              <form onsubmit="updateUserPassword(event)">
+                <div class="row g-3" style="max-width: 550px;">
+                  <div class="col-12">
+                    <label class="form-label">Current Password</label>
+                    <input type="password" class="form-control" id="currPass" placeholder="Enter current password" required>
+                  </div>
+                  <div class="col-md-6">
+                    <label class="form-label">New Password</label>
+                    <input type="password" class="form-control" id="newPass" placeholder="At least 6 characters" minlength="6" required>
+                  </div>
+                  <div class="col-md-6">
+                    <label class="form-label">Confirm New Password</label>
+                    <input type="password" class="form-control" id="confPass" placeholder="Repeat new password" minlength="6" required>
+                  </div>
+                  <div class="col-12 pt-2">
+                    <button type="submit" class="btn btn-outline-purple">
+                      <i class="fa-solid fa-key me-1"></i> Update Password
+                    </button>
+                  </div>
+                </div>
+              </form>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- Scripts -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="../assets/js/data.js"></script>
+  <script src="../assets/js/storage.js"></script>
+  <script src="../assets/js/syllabus-patch.js"></script>
+  <script src="../assets/js/auth.js"></script>
+  <script src="../assets/js/app.js"></script>
+
+  <script>
+    let activeStudent = null;
+
+    document.addEventListener('DOMContentLoaded', () => {
+      activeStudent = AuthService.requireAuth(['student']);
+      if (activeStudent) {
+        document.getElementById('setFullName').value = activeStudent.fullName || '';
+        document.getElementById('setUsername').value = activeStudent.username || '';
+        document.getElementById('setEmail').value = activeStudent.email || '';
+        document.getElementById('setParentMobile').value = activeStudent.parentMobile || '';
+        document.getElementById('setSchool').value = activeStudent.school || '';
+        document.getElementById('setStandard').value = activeStudent.standard || 'Class 8';
+      }
+    });
+
+    function saveStudentSettings(e) {
+      e.preventDefault();
+      activeStudent.fullName = document.getElementById('setFullName').value.trim();
+      activeStudent.email = document.getElementById('setEmail').value.trim();
+      activeStudent.parentMobile = document.getElementById('setParentMobile').value.trim();
+      activeStudent.school = document.getElementById('setSchool').value.trim();
+      activeStudent.standard = document.getElementById('setStandard').value;
+
+      StorageService.saveUser(activeStudent);
+      showToast('Settings Saved', 'Your profile details have been updated successfully!', 'success');
+      App.renderHeaderUserInfo();
+    }
+
+    function updateUserPassword(e) {
+      e.preventDefault();
+      const curr = document.getElementById('currPass').value;
+      const np = document.getElementById('newPass').value;
+      const cp = document.getElementById('confPass').value;
+
+      if (curr !== activeStudent.password) {
+        showToast('Password Error', 'Your current password was incorrect.', 'error');
+        return;
+      }
+      if (np !== cp) {
+        showToast('Password Error', 'New passwords do not match.', 'error');
+        return;
+      }
+
+      activeStudent.password = np;
+      StorageService.saveUser(activeStudent);
+      showToast('Security Updated', 'Password successfully changed!', 'success');
+      e.target.reset();
+    }
+  </script>
+</body>
+</html>

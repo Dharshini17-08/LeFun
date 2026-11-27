@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Competition Details – LeFun</title>
+  
+  <!-- Bootstrap 5 CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <!-- Font Awesome 6 Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <!-- Core Design System -->
+  <link rel="stylesheet" href="../assets/css/main.css">
+  <link rel="stylesheet" href="../assets/css/dashboard.css">
+</head>
+<body>
+
+  <div id="toast-container"></div>
+
+  <div class="app-layout">
+    <!-- SIDEBAR -->
+    <aside class="app-sidebar">
+      <div class="sidebar-header">
+        <a href="../student/dashboard.html" class="sidebar-brand">
+          <img src="../assets/images/logo-white.svg" alt="LeFun Logo">
+        </a>
+        <button class="sidebar-close-btn"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+
+      <div class="sidebar-menu-wrapper">
+        <div class="sidebar-section-title">Main Menu</div>
+        <ul class="sidebar-nav">
+          <li class="sidebar-nav-item"><a href="../student/dashboard.html" class="nav-link"><i class="fa-solid fa-house"></i><span>Dashboard</span></a></li>
+          <li class="sidebar-nav-item"><a href="../student/my-learning.html" class="nav-link"><i class="fa-solid fa-book-open"></i><span>My Learning</span></a></li>
+          <li class="sidebar-nav-item"><a href="../student/quizzes.html" class="nav-link"><i class="fa-solid fa-circle-question"></i><span>Quizzes</span></a></li>
+          <li class="sidebar-nav-item"><a href="../student/achievements.html" class="nav-link"><i class="fa-solid fa-award"></i><span>Achievements</span></a></li>
+          <li class="sidebar-nav-item"><a href="../student/leaderboard.html" class="nav-link"><i class="fa-solid fa-trophy"></i><span>Leaderboard</span></a></li>
+          <li class="sidebar-nav-item"><a href="index.html" class="nav-link active"><i class="fa-solid fa-flag-checkered"></i><span>Competitions</span></a></li>
+        </ul>
+        <div class="sidebar-section-title">Navigation</div>
+        <ul class="sidebar-nav">
+          <li class="sidebar-nav-item"><a href="leaderboard.html" class="nav-link"><i class="fa-solid fa-medal"></i><span>Olympiad Rankings</span></a></li>
+          <li class="sidebar-nav-item"><a href="../index.html" class="nav-link"><i class="fa-solid fa-globe"></i><span>Public Site</span></a></li>
+        </ul>
+      </div>
+
+      <div class="sidebar-footer">
+        <div class="user-mini-card">
+          <img src="../assets/images/avatar-student.svg" alt="Avatar" class="user-mini-avatar">
+          <div class="user-mini-info">
+            <div class="user-mini-name">Alex Morgan</div>
+            <div class="user-mini-role">Student • Class 8</div>
+          </div>
+          <button class="user-mini-logout" onclick="App.logoutUser()"><i class="fa-solid fa-right-from-bracket"></i></button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- MAIN APP CONTENT -->
+    <div class="app-main">
+      <header class="app-topbar">
+        <div class="topbar-left">
+          <button class="sidebar-toggle-btn"><i class="fa-solid fa-bars"></i></button>
+          <div class="topbar-search-box">
+            <i class="fa-solid fa-magnifying-glass"></i>
+            <input type="text" class="topbar-search-input" placeholder="Search competitions...">
+          </div>
+        </div>
+        <div class="topbar-right">
+          <div class="user-profile-chip">
+            <img src="../assets/images/avatar-student.svg" alt="User">
+            <div class="user-profile-chip-info">
+              <span class="user-profile-chip-name">Alex Morgan</span>
+              <span class="user-profile-chip-sub">STUDENT • Class 8</span>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <main class="app-content">
+        <!-- Breadcrumb -->
+        <ul class="breadcrumb-custom">
+          <li><a href="index.html">Competitions</a></li>
+          <li class="separator"><i class="fa-solid fa-chevron-right"></i></li>
+          <li id="bcCompTitle">Tournament Details</li>
+        </ul>
+
+        <div class="row g-4">
+          <!-- Details Left -->
+          <div class="col-lg-8">
+            <div class="card-custom mb-4">
+              <div class="d-flex align-items-center justify-content-between mb-3">
+                <span class="badge bg-success px-3 py-1 rounded-pill" id="detailStatus">Active Tournament</span>
+                <span class="text-muted small" id="detailOrganizer">National Educational Council</span>
+              </div>
+              <h2 class="fw-bold text-dark mb-2" id="detailTitle">All-India Science & Mathematics Olympiad 2026</h2>
+              <p class="text-secondary mb-4 leading-relaxed" id="detailDesc">
+                Compete against thousands of bright minds across India in physics, chemistry, biology, and applied mathematics. Top 10 ranks receive merit scholarships, medals, and national recognition.
+              </p>
+
+              <!-- Rules & Structure -->
+              <h5 class="fw-bold text-dark mb-3"><i class="fa-solid fa-scroll text-primary me-2"></i> Tournament Guidelines & Rules</h5>
+              <div class="p-3 bg-light rounded-3 mb-4">
+                <ul class="mb-0 text-muted small d-flex flex-column gap-2">
+                  <li><strong>Format:</strong> 5 Multiple-Choice Questions covering advanced concepts in Science & Mathematics.</li>
+                  <li><strong>Time Limit:</strong> 10 Minutes strict countdown timer. Auto-submits upon expiry.</li>
+                  <li><strong>Scoring:</strong> +100 points for every correct response. No negative marking.</li>
+                  <li><strong>Eligibility:</strong> School students enrolled in Classes 6 through 10.</li>
+                  <li><strong>Institution Scoring:</strong> Points earned by students directly boost their school's position on the national leaderboard.</li>
+                </ul>
+              </div>
+
+              <!-- Syllabus Scope -->
+              <h5 class="fw-bold text-dark mb-2"><i class="fa-solid fa-book text-warning me-2"></i> Syllabus Scope</h5>
+              <p class="text-muted small mb-0" id="detailSyllabus">
+                Optics, Light & Reflection, Spherical Mirrors, Chemical Reactions, Linear Equations in One & Two Variables, Polynomials.
+              </p>
+            </div>
+          </div>
+
+          <!-- Registration Action Card Right -->
+          <div class="col-lg-4">
+            <div class="card-custom mb-4">
+              <h5 class="fw-bold text-dark mb-3">Tournament Summary</h5>
+              <div class="d-flex flex-column gap-2 mb-4 small">
+                <div class="d-flex justify-content-between py-1 border-bottom">
+                  <span class="text-muted">Registered Schools:</span>
+                  <strong class="text-dark" id="detailSchools">48 Schools</strong>
+                </div>
+                <div class="d-flex justify-content-between py-1 border-bottom">
+                  <span class="text-muted">Registered Students:</span>
+                  <strong class="text-dark" id="detailStudents">1,240 Students</strong>
+                </div>
+                <div class="d-flex justify-content-between py-1 border-bottom">
+                  <span class="text-muted">Prize Pool:</span>
+                  <strong class="text-warning" id="detailPrizes">₹50,000 + Medals</strong>
+                </div>
+                <div class="d-flex justify-content-between py-1">
+                  <span class="text-muted">Participation Fee:</span>
+                  <strong class="text-success">FREE (Sponsored)</strong>
+                </div>
+              </div>
+
+              <div id="registrationActionArea">
+                <button class="btn btn-purple w-100 py-2 mb-2" id="btnRegister" onclick="registerCurrentStudent()">
+                  <i class="fa-solid fa-user-plus me-1"></i> Register for Competition
+                </button>
+                <a href="arena.html?id=comp_1" class="btn btn-success w-100 py-2" id="btnEnterArena">
+                  <i class="fa-solid fa-play me-1"></i> Enter Olympiad Arena
+                </a>
+              </div>
+            </div>
+
+            <!-- School Pride Card -->
+            <div class="card p-3 border rounded-4 bg-light">
+              <div class="d-flex align-items-center gap-3">
+                <div class="rounded-circle p-3 bg-white text-primary shadow-sm">
+                  <i class="fa-solid fa-school" style="font-size:1.5rem;"></i>
+                </div>
+                <div>
+                  <h6 class="fw-bold text-dark mb-0">Represent Your School</h6>
+                  <p class="small text-muted mb-0">Green Valley High is currently ranked #3 nationally. Help push for #1!</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- Scripts -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="../assets/js/data.js"></script>
+  <script src="../assets/js/storage.js"></script>
+  <script src="../assets/js/auth.js"></script>
+  <script src="../assets/js/app.js"></script>
+
+  <script>
+    let comp = null;
+
+    document.addEventListener('DOMContentLoaded', () => {
+      const params = new URLSearchParams(window.location.search);
+      const id = params.get('id') || 'comp_1';
+      comp = StorageService.getCompetitionById(id) || StorageService.getCompetitions()[0];
+
+      if (comp) {
+        document.getElementById('bcCompTitle').textContent = comp.title;
+        document.getElementById('detailTitle').textContent = comp.title;
+        document.getElementById('detailOrganizer').textContent = comp.organizer;
+        document.getElementById('detailDesc').textContent = comp.description;
+        document.getElementById('detailSyllabus').textContent = comp.syllabus || 'General Science & Mathematics';
+        document.getElementById('detailSchools').textContent = `${comp.registeredSchools || 30} Schools`;
+        document.getElementById('detailStudents').textContent = `${comp.registeredStudents || 500} Students`;
+        document.getElementById('detailPrizes').textContent = comp.totalPrizes;
+        document.getElementById('detailStatus').textContent = `${comp.status} Tournament`;
+
+        document.getElementById('btnEnterArena').href = `arena.html?id=${comp.id}`;
+
+        if (comp.isRegistered) {
+          document.getElementById('btnRegister').innerHTML = `<i class="fa-solid fa-circle-check"></i> Already Enrolled`;
+          document.getElementById('btnRegister').className = 'btn btn-outline-success w-100 py-2 mb-2 disabled';
+        }
+      }
+    });
+
+    function registerCurrentStudent() {
+      if (!comp) return;
+      StorageService.registerForCompetition(comp.id);
+      showToast('Enrolled!', `You are registered for ${comp.title}!`, 'success');
+      document.getElementById('btnRegister').innerHTML = `<i class="fa-solid fa-circle-check"></i> Already Enrolled`;
+      document.getElementById('btnRegister').className = 'btn btn-outline-success w-100 py-2 mb-2 disabled';
+    }
+  </script>
+</body>
+</html>

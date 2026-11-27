@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Contributor Dashboard – LeFun</title>
+  
+  <!-- Bootstrap 5 CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <!-- Font Awesome 6 Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <!-- Core Design System -->
+  <link rel="stylesheet" href="../assets/css/main.css">
+  <link rel="stylesheet" href="../assets/css/dashboard.css">
+</head>
+<body>
+
+  <div id="toast-container"></div>
+
+  <div class="app-layout">
+    <!-- CONTRIBUTOR SIDEBAR -->
+    <aside class="app-sidebar">
+      <div class="sidebar-header">
+        <a href="dashboard.html" class="sidebar-brand">
+          <img src="../assets/images/logo-white.svg" alt="LeFun Logo">
+        </a>
+        <button class="sidebar-close-btn"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+
+      <div class="sidebar-menu-wrapper">
+        <div class="sidebar-section-title">Contributor Menu</div>
+        <ul class="sidebar-nav">
+          <li class="sidebar-nav-item"><a href="dashboard.html" class="nav-link active"><i class="fa-solid fa-house"></i><span>Dashboard</span></a></li>
+          <li class="sidebar-nav-item"><a href="upload.html" class="nav-link"><i class="fa-solid fa-cloud-arrow-up"></i><span>Upload Content</span></a></li>
+          <li class="sidebar-nav-item"><a href="my-submissions.html" class="nav-link"><i class="fa-solid fa-folder-open"></i><span>My Submissions</span></a></li>
+          <li class="sidebar-nav-item"><a href="profile.html" class="nav-link"><i class="fa-solid fa-user-tie"></i><span>Educator Profile</span></a></li>
+        </ul>
+        <div class="sidebar-section-title">Navigation</div>
+        <ul class="sidebar-nav">
+          <li class="sidebar-nav-item"><a href="../index.html" class="nav-link"><i class="fa-solid fa-globe"></i><span>Public Site</span></a></li>
+        </ul>
+      </div>
+
+      <div class="sidebar-footer">
+        <div class="user-mini-card">
+          <img src="../assets/images/avatar-contributor.svg" alt="Avatar" class="user-mini-avatar">
+          <div class="user-mini-info">
+            <div class="user-mini-name">Dr. Neha Sharma</div>
+            <div class="user-mini-role">Content Contributor</div>
+          </div>
+          <button class="user-mini-logout" onclick="App.logoutUser()"><i class="fa-solid fa-right-from-bracket"></i></button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- MAIN APP CONTENT -->
+    <div class="app-main">
+      <header class="app-topbar">
+        <div class="topbar-left">
+          <button class="sidebar-toggle-btn"><i class="fa-solid fa-bars"></i></button>
+          <div class="topbar-search-box">
+            <i class="fa-solid fa-magnifying-glass"></i>
+            <input type="text" class="topbar-search-input" placeholder="Search my uploaded lessons...">
+          </div>
+        </div>
+        <div class="topbar-right">
+          <a href="upload.html" class="btn btn-purple btn-sm">
+            <i class="fa-solid fa-cloud-arrow-up me-1"></i> Upload Lesson
+          </a>
+          <div class="dropdown">
+            <div class="user-profile-chip dropdown-toggle" data-bs-toggle="dropdown">
+              <img src="../assets/images/avatar-contributor.svg" alt="Contributor">
+              <div class="user-profile-chip-info">
+                <span class="user-profile-chip-name">Dr. Neha Sharma</span>
+                <span class="user-profile-chip-sub">CONTRIBUTOR • Physics & Sci</span>
+              </div>
+            </div>
+            <ul class="dropdown-menu dropdown-menu-end shadow-sm border-0 rounded-3 mt-2">
+              <li class="dropdown-header text-uppercase small" style="font-size:0.7rem;">Quick Switch</li>
+              <li><button class="dropdown-item py-1 text-secondary" onclick="switchDemoRole('student')">👨‍🎓 Student Portal</button></li>
+              <li><button class="dropdown-item py-1 text-secondary" onclick="switchDemoRole('parent')">👨‍👧 Parent Portal</button></li>
+              <li><button class="dropdown-item py-1 text-secondary" onclick="switchDemoRole('admin')">🛡️ Admin Portal</button></li>
+              <li class="dropdown-divider"></li>
+              <li><button class="dropdown-item py-2 text-danger" onclick="App.logoutUser()"><i class="fa-solid fa-power-off me-2"></i> Log Out</button></li>
+            </ul>
+          </div>
+        </div>
+      </header>
+
+      <main class="app-content">
+        <!-- Welcome Hero -->
+        <div class="welcome-hero-banner mb-4">
+          <div class="welcome-hero-content">
+            <span class="welcome-hero-tag"><i class="fa-solid fa-chalkboard-user text-warning me-1"></i> Verified Content Creator</span>
+            <h1 class="welcome-hero-title mb-2">Welcome, Dr. Neha Sharma! 📚</h1>
+            <p class="welcome-hero-text mb-3">
+              Your video lessons have reached over 4,850 school students across 48 registered schools. Share your next lesson today!
+            </p>
+            <div class="welcome-hero-actions">
+              <a href="upload.html" class="btn btn-white">
+                <i class="fa-solid fa-plus text-primary"></i> Create New Lesson
+              </a>
+              <a href="my-submissions.html" class="btn btn-outline-light">
+                <i class="fa-solid fa-list-check"></i> View Submissions
+              </a>
+            </div>
+          </div>
+          <div class="welcome-hero-art d-none d-lg-flex">
+            <i class="fa-solid fa-cloud-arrow-up text-white opacity-75" style="font-size: 5.5rem;"></i>
+          </div>
+        </div>
+
+        <!-- 4 KPI Metrics -->
+        <div class="stats-grid-4">
+          <div class="stat-card">
+            <div class="stat-icon-wrapper" style="background:#EDE4FF; color:#7135E8;"><i class="fa-solid fa-video"></i></div>
+            <div class="stat-info">
+              <div class="stat-label">Total Submissions</div>
+              <div class="stat-value" id="statTotalUploads">14</div>
+              <div class="stat-subtext text-primary">Mapped to CBSE</div>
+            </div>
+          </div>
+
+          <div class="stat-card">
+            <div class="stat-icon-wrapper" style="background:#ECFDF5; color:#059669;"><i class="fa-solid fa-circle-check"></i></div>
+            <div class="stat-info">
+              <div class="stat-label">Approved & Live</div>
+              <div class="stat-value" id="statApprovedUploads">12</div>
+              <div class="stat-subtext text-success">Active on student portal</div>
+            </div>
+          </div>
+
+          <div class="stat-card">
+            <div class="stat-icon-wrapper" style="background:#FFFBEB; color:#D97706;"><i class="fa-solid fa-hourglass-half"></i></div>
+            <div class="stat-info">
+              <div class="stat-label">Pending Review</div>
+              <div class="stat-value" id="statPendingUploads">2</div>
+              <div class="stat-subtext text-warning">Under admin review</div>
+            </div>
+          </div>
+
+          <div class="stat-card">
+            <div class="stat-icon-wrapper" style="background:#EFF6FF; color:#2563EB;"><i class="fa-solid fa-eye"></i></div>
+            <div class="stat-info">
+              <div class="stat-label">Total Student Views</div>
+              <div class="stat-value" id="statViews">4,850</div>
+              <div class="stat-subtext text-primary">⭐ 4.9 Average Rating</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Recent Submissions Table -->
+        <div class="card-custom">
+          <div class="d-flex align-items-center justify-content-between mb-3">
+            <h4 class="fw-bold text-dark mb-0" style="font-size: 1.15rem;">
+              <i class="fa-solid fa-folder-open text-primary me-2"></i> Recent Educational Submissions
+            </h4>
+            <a href="my-submissions.html" class="small fw-bold text-primary">View All Submissions</a>
+          </div>
+
+          <div class="table-responsive">
+            <table class="table-custom">
+              <thead>
+                <tr>
+                  <th>Content Title</th>
+                  <th>Syllabus Mapping</th>
+                  <th>Type</th>
+                  <th>Submitted Date</th>
+                  <th>Admin Status</th>
+                  <th>Feedback</th>
+                </tr>
+              </thead>
+              <tbody id="recentSubmissionsBody">
+                <!-- Dynamically populated -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- Feedback Modal -->
+  <div class="modal fade" id="feedbackModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content modal-content-custom">
+        <div class="modal-header modal-header-custom">
+          <h5 class="modal-title fw-bold text-dark">Admin Review Feedback</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body p-4">
+          <div class="p-3 bg-light rounded-3 border-start border-primary border-4 mb-3" id="feedbackModalContent">
+            Feedback details...
+          </div>
+          <div class="small text-muted" id="feedbackModalMeta">Reviewed by LeFun Academic Content Board</div>
+        </div>
+        <div class="modal-footer modal-footer-custom">
+          <button type="button" class="btn btn-purple btn-sm" data-bs-dismiss="modal">Close</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Scripts -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="../assets/js/data.js"></script>
+  <script src="../assets/js/storage.js"></script>
+  <script src="../assets/js/syllabus-patch.js"></script>
+  <script src="../assets/js/auth.js"></script>
+  <script src="../assets/js/app.js"></script>
+  <script src="../assets/js/contributor.js"></script>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      ContributorApp.initDashboard();
+    });
+
+    function viewSubmissionFeedback(id) {
+      const subs = StorageService.getSubmissions();
+      const s = subs.find(x => x.id === id);
+      if (!s) return;
+
+      document.getElementById('feedbackModalContent').textContent = s.feedback || 'Content under review.';
+      document.getElementById('feedbackModalMeta').textContent = `Title: ${s.title} • Status: ${s.status}`;
+      const m = new bootstrap.Modal(document.getElementById('feedbackModal'));
+      m.show();
+    }
+  </script>
+</body>
+</html>

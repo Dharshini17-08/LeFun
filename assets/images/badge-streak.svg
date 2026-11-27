@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 80" fill="none">
+  <circle cx="40" cy="40" r="38" fill="#FFF7ED" stroke="#F97316" stroke-width="3"/>
+  <circle cx="40" cy="40" r="28" fill="#FFEDD5"/>
+  <path d="M40 18C40 18 48 27 48 35C48 40.5 44.4 45 40 45C35.6 45 32 40.5 32 35C32 29 36 24 40 18Z" fill="#EA580C"/>
+  <path d="M40 32C40 32 44 37 44 41C44 43.8 42.2 46 40 46C37.8 46 36 43.8 36 41C36 38 38 35 40 32Z" fill="#FBBF24"/>
+  <text x="40" y="60" text-anchor="middle" font-family="'Segoe UI', sans-serif" font-size="9" font-weight="700" fill="#9A3412">STREAK</text>
+</svg>

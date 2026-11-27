@@ -1,0 +1,737 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<!-- LEFUN_HEAD_VIDEO_LOCK -->
+<script>
+(function() {
+  const VIDEO_RULES = [[["exponent", "power", "factoriz", "algebra", "polynomial", "linear equation"], "https://www.youtube.com/embed/8htcZca0JIA"], [["cube"], "https://www.youtube.com/embed/tdrFL20Nq3s"], [["square"], "https://www.youtube.com/embed/iRW9NHBSvAY"], [["mensuration", "surface area", "volume", "perimeter", "area", "heron"], "https://www.youtube.com/embed/XuxcBZdtJ2I"], [["comparing quantities", "compound interest", "percentage", "profit", "ratio"], "https://www.youtube.com/embed/pQ_gwjZ4KD0"], [["cell", "tissue", "fundamental unit", "microorganism", "crop", "plant", "animal", "reproduction", "conservation"], "https://www.youtube.com/embed/wAWvyl0BJFY"], [["light", "reflection", "shadow", "sound", "force", "pressure", "motion", "gravitation", "friction", "electric", "magnet", "heat"], "https://www.youtube.com/embed/EBrTvUcbhGo"], [["python", "algorithm", "flowchart", "scratch", "problem solving", "binary", "html", "css", "web", "database", "sql", "ai", "artificial intelligence", "network", "cyber", "computer", "software", "operating system"], "https://www.youtube.com/embed/Z1Yd7upQsXY"]];
+  const SUBJ_DEFAULTS = {"mathematics": "https://www.youtube.com/embed/8htcZca0JIA", "science": "https://www.youtube.com/embed/EBrTvUcbhGo", "english": "https://www.youtube.com/embed/8htcZca0JIA", "social studies": "https://www.youtube.com/embed/pQ_gwjZ4KD0", "computer science": "https://www.youtube.com/embed/Z1Yd7upQsXY"};
+
+  function resolveTopicVideo(title, subject) {
+    const q = (String(title || '') + ' ' + String(subject || '')).toLowerCase();
+    for (const [keys, url] of VIDEO_RULES) {
+      if (keys.some(k => q.includes(k))) return url;
+    }
+    return SUBJ_DEFAULTS[String(subject || '').trim().toLowerCase()] || "https://www.youtube.com/embed/8htcZca0JIA";
+  }
+
+  function getActiveLessonUrl() {
+    const params = new URLSearchParams(window.location.search);
+    const topicId = params.get('topic');
+    let title = document.querySelector('h1, h2, h3, .lesson-title, #lessonTitle')?.textContent || '';
+    let subject = '';
+
+    try {
+      const raw = localStorage.getItem('lefun_data') || localStorage.getItem('lefun_app_data');
+      if (raw) {
+        const data = JSON.parse(raw);
+        const chapMap = {};
+        (data.chapters || []).forEach(c => chapMap[c.id] = c);
+        if (Array.isArray(data.topics)) {
+          let changed = false;
+          data.topics.forEach(tp => {
+            const ch = chapMap[tp.chapterId] || {};
+            const matched = resolveTopicVideo(`${ch.title || ''} ${tp.title || ''}`, tp.subject || ch.subject || '');
+            const vidId = matched.split('/embed/')[1] || '8htcZca0JIA';
+            if (tp.videoUrl !== matched || tp.youtubeId !== vidId) {
+              tp.videoUrl = matched;
+              tp.youtubeId = vidId;
+              changed = true;
+            }
+            if (tp.id === topicId) {
+              title = `${ch.title || ''} ${tp.title || ''}`;
+              subject = tp.subject || ch.subject || '';
+            }
+          });
+          if (changed) localStorage.setItem(localStorage.getItem('lefun_data') ? 'lefun_data' : 'lefun_app_data', JSON.stringify(data));
+        }
+      }
+    } catch (e) {}
+
+    return resolveTopicVideo(title, subject);
+  }
+
+  // Intercept iframe src assignments so YouTube Stream / Direct Player always load the topic-matched video
+  const origDesc = Object.getOwnPropertyDescriptor(HTMLIFrameElement.prototype, 'src');
+  if (origDesc && origDesc.set) {
+    Object.defineProperty(HTMLIFrameElement.prototype, 'src', {
+      get: origDesc.get,
+      set: function(val) {
+        const s = String(val || '');
+        if (s.includes('youtube.com') || s.includes('youtube-nocookie.com')) {
+          val = getActiveLessonUrl();
+        }
+        return origDesc.set.call(this, val);
+      }
+    });
+  }
+
+  function enforceNow() {
+    const target = getActiveLessonUrl();
+    document.querySelectorAll('iframe').forEach(f => {
+      if (origDesc && origDesc.get.call(f) !== target) {
+        origDesc.set.call(f, target);
+      }
+    });
+    // Also update "Open YouTube Tab" external link to match the exact video
+    const watchUrl = target.replace('/embed/', '/watch?v=');
+    document.querySelectorAll('a[href*="youtube"]').forEach(a => a.href = watchUrl);
+  }
+
+  window.addEventListener('DOMContentLoaded', () => {
+    enforceNow();
+    setTimeout(enforceNow, 200);
+    setTimeout(enforceNow, 700);
+    setTimeout(enforceNow, 1500);
+  });
+})();
+</script>
+<!-- /LEFUN_HEAD_VIDEO_LOCK -->
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Video Lesson – LeFun</title>
+  
+  <!-- Bootstrap 5 CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <!-- Font Awesome 6 Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <!-- Core Design System -->
+  <link rel="stylesheet" href="../assets/css/main.css">
+  <link rel="stylesheet" href="../assets/css/dashboard.css">
+  
+  <style>
+    .video-container {
+      position: relative;
+      padding-bottom: 56.25%; /* 16:9 ratio */
+      height: 0;
+      overflow: hidden;
+      border-radius: var(--radius-lg);
+      background: #000;
+      box-shadow: var(--shadow-md);
+    }
+    .video-container iframe,
+    .video-container video {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      border: 0;
+    }
+    .player-mode-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      background: #FFFFFF;
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-md);
+      padding: 0.55rem 0.85rem;
+      margin-bottom: 0.75rem;
+    }
+    .interactive-board {
+      min-height: 420px;
+      border-radius: var(--radius-lg);
+      background: radial-gradient(circle at 50% 50%, #210E48 0%, #0F0522 100%);
+      color: #FFFFFF;
+      padding: 2rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+      box-shadow: var(--shadow-md);
+    }
+    .speed-btn {
+      padding: 0.2rem 0.55rem;
+      font-size: 0.75rem;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--color-border);
+      background: #fff;
+      color: var(--color-deep-purple);
+      cursor: pointer;
+    }
+    .speed-btn.active {
+      background: var(--color-primary-purple);
+      color: #fff;
+      border-color: var(--color-primary-purple);
+    }
+  </style>
+</head>
+<body>
+
+  <div id="toast-container"></div>
+
+  <div class="app-layout">
+    <!-- SIDEBAR -->
+    <aside class="app-sidebar">
+      <div class="sidebar-header">
+        <a href="dashboard.html" class="sidebar-brand">
+          <img src="../assets/images/logo-white.svg" alt="LeFun Logo">
+        </a>
+        <button class="sidebar-close-btn" aria-label="Close Sidebar"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+
+      <div class="sidebar-menu-wrapper">
+        <div class="sidebar-section-title">Main Menu</div>
+        <ul class="sidebar-nav">
+          <li class="sidebar-nav-item"><a href="dashboard.html" class="nav-link"><i class="fa-solid fa-house"></i><span>Dashboard</span></a></li>
+          <li class="sidebar-nav-item"><a href="my-learning.html" class="nav-link active"><i class="fa-solid fa-book-open"></i><span>My Learning</span></a></li>
+          <li class="sidebar-nav-item"><a href="quizzes.html" class="nav-link"><i class="fa-solid fa-circle-question"></i><span>Quizzes</span></a></li>
+          <li class="sidebar-nav-item"><a href="achievements.html" class="nav-link"><i class="fa-solid fa-award"></i><span>Achievements</span></a></li>
+          <li class="sidebar-nav-item"><a href="leaderboard.html" class="nav-link"><i class="fa-solid fa-trophy"></i><span>Leaderboard</span></a></li>
+          <li class="sidebar-nav-item"><a href="../competitions/index.html" class="nav-link"><i class="fa-solid fa-flag-checkered"></i><span>Competitions</span></a></li>
+        </ul>
+        <div class="sidebar-section-title">Preferences</div>
+        <ul class="sidebar-nav">
+          <li class="sidebar-nav-item"><a href="settings.html" class="nav-link"><i class="fa-solid fa-gear"></i><span>Settings</span></a></li>
+          <li class="sidebar-nav-item"><a href="../index.html" class="nav-link"><i class="fa-solid fa-globe"></i><span>Public Site</span></a></li>
+        </ul>
+      </div>
+
+      <div class="sidebar-footer">
+        <div class="user-mini-card">
+          <img src="../assets/images/avatar-student.svg" alt="Avatar" class="user-mini-avatar">
+          <div class="user-mini-info">
+            <div class="user-mini-name">Alex Morgan</div>
+            <div class="user-mini-role">Student • Class 8</div>
+          </div>
+          <button class="user-mini-logout" onclick="App.logoutUser()"><i class="fa-solid fa-right-from-bracket"></i></button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- MAIN APP CONTENT -->
+    <div class="app-main">
+      <header class="app-topbar">
+        <div class="topbar-left">
+          <button class="sidebar-toggle-btn"><i class="fa-solid fa-bars"></i></button>
+          <div class="topbar-search-box">
+            <i class="fa-solid fa-magnifying-glass"></i>
+            <input type="text" class="topbar-search-input" placeholder="Search lessons and questions...">
+          </div>
+        </div>
+        <div class="topbar-right">
+          <div class="user-profile-chip">
+            <img src="../assets/images/avatar-student.svg" alt="Profile">
+            <div class="user-profile-chip-info">
+              <span class="user-profile-chip-name">Alex Morgan</span>
+              <span class="user-profile-chip-sub">STUDENT • Class 8</span>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <main class="app-content">
+        <!-- Breadcrumb -->
+        <ul class="breadcrumb-custom">
+          <li><a href="dashboard.html">Dashboard</a></li>
+          <li class="separator"><i class="fa-solid fa-chevron-right"></i></li>
+          <li><a href="my-learning.html">My Learning</a></li>
+          <li class="separator"><i class="fa-solid fa-chevron-right"></i></li>
+          <li id="bcSubject">Subject</li>
+          <li class="separator"><i class="fa-solid fa-chevron-right"></i></li>
+          <li id="bcTopic" class="text-dark fw-bold">Topic</li>
+        </ul>
+
+        <div class="row g-4">
+          <!-- Video Player Column -->
+          <div class="col-lg-8">
+
+            <!-- PLAYER SOURCE SWITCHER BAR -->
+            <div class="player-mode-bar">
+              <div class="d-flex align-items-center gap-1">
+                <span class="small fw-bold text-muted me-1"><i class="fa-solid fa-sliders text-primary"></i> Player:</span>
+                <button type="button" class="btn btn-sm btn-purple" id="btnModeYoutube" onclick="switchPlayerMode('youtube')">
+                  <i class="fa-brands fa-youtube me-1"></i> YouTube Stream
+                </button>
+                <button type="button" class="btn btn-sm btn-outline-purple" id="btnModeHtml5" onclick="switchPlayerMode('html5')">
+                  <i class="fa-solid fa-circle-play me-1"></i> Direct HTML5 Player
+                </button>
+                <button type="button" class="btn btn-sm btn-outline-purple" id="btnModeSim" onclick="switchPlayerMode('simulation')">
+                  <i class="fa-solid fa-atom me-1"></i> Interactive Simulator
+                </button>
+              </div>
+
+              <div>
+                <a id="btnExternalVideo" href="#" target="_blank" class="btn btn-sm btn-link text-decoration-none text-muted small" title="Open directly in YouTube">
+                  <i class="fa-solid fa-arrow-up-right-from-square me-1"></i> Open YouTube Tab
+                </a>
+              </div>
+            </div>
+
+            <!-- MODE 1: YOUTUBE EMBED CONTAINER -->
+            <div id="wrapYoutube" class="video-container mb-2">
+              <iframe 
+                id="lessonVideoFrame"
+                src="https://www.youtube-nocookie.com/embed/l3XzepN03KQ?autoplay=0&rel=0&enablejsapi=1" 
+                title="Educational Video Lesson" 
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" 
+                referrerpolicy="strict-origin-when-cross-origin"
+                allowfullscreen>
+              </iframe>
+            </div>
+
+            <!-- MODE 2: DIRECT HTML5 VIDEO PLAYER (Works offline & bypasses firewall/adblock) -->
+            <div id="wrapHtml5" class="video-container mb-2 d-none">
+              <video 
+                id="lessonHtml5Player" 
+                controls 
+                playsinline 
+                preload="metadata"
+                onplay="handleMediaPlaybackStarted()">
+                <source id="html5Source" src="https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4" type="video/mp4">
+                Your browser does not support the HTML5 video element.
+              </video>
+            </div>
+
+            <!-- MODE 3: INTERACTIVE VISUAL CONCEPT SIMULATION -->
+            <div id="wrapSimulation" class="interactive-board mb-2 d-none">
+              <div>
+                <div class="d-flex align-items-center justify-content-between mb-3 border-bottom border-secondary pb-2">
+                  <h5 class="fw-bold mb-0 text-white" id="simTitle"><i class="fa-solid fa-flask-vial text-warning me-2"></i> Interactive Concept Explorer</h5>
+                  <span class="badge bg-warning text-dark px-3 py-1 rounded-pill">Hands-On Learning</span>
+                </div>
+                <div id="simDynamicContent">
+                  <!-- Dynamically rendered simulation controls -->
+                </div>
+              </div>
+              <div class="d-flex align-items-center justify-content-between pt-3 border-top border-secondary mt-3 small text-white-50">
+                <span>Interactive Visual Model • LeFun Syllabus Lab</span>
+                <button type="button" class="btn btn-sm btn-warning fw-bold" onclick="handleSimulationComplete()">
+                  <i class="fa-solid fa-check-circle me-1"></i> Record Simulation Mastery
+                </button>
+              </div>
+            </div>
+
+            <!-- Helpful Playback Assist Alert -->
+            <div class="alert alert-light border rounded-3 p-2 px-3 d-flex align-items-center justify-content-between mb-3 small" style="background: #FAF8FF;">
+              <div class="text-muted">
+                <i class="fa-solid fa-circle-info text-primary me-1"></i>
+                <strong>Playback assistance:</strong> If YouTube restricts playback on your network, click 
+                <a href="javascript:void(0)" class="fw-bold text-primary" onclick="switchPlayerMode('html5')">Direct HTML5 Player</a> or 
+                <a href="javascript:void(0)" class="fw-bold text-warning" onclick="switchPlayerMode('simulation')">Interactive Simulator</a>.
+              </div>
+              <div class="d-none d-md-flex align-items-center gap-1">
+                <span class="small text-muted me-1">Speed:</span>
+                <button class="speed-btn active" onclick="setHtml5Speed(1, this)">1x</button>
+                <button class="speed-btn" onclick="setHtml5Speed(1.25, this)">1.25x</button>
+                <button class="speed-btn" onclick="setHtml5Speed(1.5, this)">1.5x</button>
+              </div>
+            </div>
+
+            <!-- Video Actions Bar -->
+            <div class="card-custom mb-4">
+              <div class="d-flex flex-wrap align-items-center justify-content-between gap-3">
+                <div>
+                  <span class="badge-custom badge-purple mb-2" id="topicSubjectBadge">Mathematics</span>
+                  <h2 class="fw-bold text-dark mb-1" id="topicTitle" style="font-size: 1.4rem;">Topic Title</h2>
+                  <div class="text-muted small">
+                    <span id="topicDuration"><i class="fa-regular fa-clock me-1"></i> 15 mins</span> &nbsp;•&nbsp;
+                    <span class="text-warning fw-semibold" id="topicXP"><i class="fa-solid fa-bolt me-1"></i> +50 XP Reward</span>
+                  </div>
+                </div>
+
+                <div class="d-flex align-items-center gap-2">
+                  <button class="btn btn-purple" id="btnMarkComplete" onclick="handleMarkCompleted()">
+                    <i class="fa-solid fa-circle-check"></i> Mark as Completed
+                  </button>
+                  <a href="#" id="btnTakeQuiz" class="btn btn-outline-purple">
+                    <i class="fa-solid fa-circle-question"></i> Take Quiz
+                  </a>
+                </div>
+              </div>
+            </div>
+
+            <!-- Tabs: Notes, Transcript, Key Concepts -->
+            <div class="card-custom">
+              <ul class="nav nav-tabs border-bottom mb-3" role="tablist">
+                <li class="nav-item">
+                  <button class="nav-link active fw-bold text-dark" data-bs-toggle="tab" data-bs-target="#notesTab">
+                    <i class="fa-solid fa-file-lines me-1 text-primary"></i> Study Notes
+                  </button>
+                </li>
+                <li class="nav-item">
+                  <button class="nav-link fw-bold text-dark" data-bs-toggle="tab" data-bs-target="#keyConceptsTab">
+                    <i class="fa-solid fa-lightbulb me-1 text-warning"></i> Key Formulae & Concepts
+                  </button>
+                </li>
+                <li class="nav-item">
+                  <button class="nav-link fw-bold text-dark" data-bs-toggle="tab" data-bs-target="#transcriptTab">
+                    <i class="fa-solid fa-closed-captioning me-1 text-success"></i> Transcript
+                  </button>
+                </li>
+              </ul>
+
+              <div class="tab-content">
+                <div class="tab-pane fade show active" id="notesTab">
+                  <div id="topicNotesBody" class="text-secondary leading-relaxed">
+                    <!-- Dynamic Notes -->
+                  </div>
+                </div>
+
+                <div class="tab-pane fade" id="keyConceptsTab">
+                  <div class="p-3 bg-light rounded-3">
+                    <h6 class="fw-bold text-dark mb-2"><i class="fa-solid fa-star text-warning me-1"></i> Core Takeaways:</h6>
+                    <ul class="mb-0 text-muted small" id="keyConceptsList">
+                      <li>Always perform identical mathematical inverse operations to both sides of the equality.</li>
+                      <li>Grouping variable coefficients on one side simplifies multi-term linear systems.</li>
+                      <li>Graphical intersection of two linear lines represents their simultaneous real solution.</li>
+                    </ul>
+                  </div>
+                </div>
+
+                <div class="tab-pane fade" id="transcriptTab">
+                  <div class="p-3 bg-light rounded-3 text-muted small" style="max-height: 250px; overflow-y: auto;">
+                    <p><strong>[00:00]</strong> Welcome to LeFun syllabus series. In today's session, we are analyzing the structure and algebra of linear equations...</p>
+                    <p><strong>[02:15]</strong> Let us inspect a sample problem with variable terms on both left and right expressions...</p>
+                    <p><strong>[06:40]</strong> By transposing terms across the equals boundary, we observe the sign changes accordingly...</p>
+                    <p><strong>[11:20]</strong> Now, let's verify our final solved value by substitution into the original expression.</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right Sidebar: Lesson Playlist & Next Steps -->
+          <div class="col-lg-4">
+            <!-- XP Reward Card -->
+            <div class="card p-3 border rounded-4 mb-4" style="background: linear-gradient(135deg, #FAF7FF, #EDE4FF); border-color: #D3C3F5;">
+              <div class="d-flex align-items-center gap-3">
+                <div class="rounded-circle d-flex align-items-center justify-content-center" style="width: 50px; height: 50px; background: #FFFFFF; color: #FFB800; font-size: 1.5rem; box-shadow: 0 4px 10px rgba(0,0,0,0.06);">
+                  <i class="fa-solid fa-award"></i>
+                </div>
+                <div>
+                  <div class="fw-bold text-dark mb-0">Complete to Earn XP</div>
+                  <div class="small text-muted" id="xpStatusNotice">Watch video & click complete to earn +50 XP.</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Chapter Topics List -->
+            <div class="card-custom">
+              <h5 class="fw-bold mb-3" style="font-size: 1.05rem;">
+                <i class="fa-solid fa-list-ol text-primary me-1"></i> Chapter Topics
+              </h5>
+              <div class="d-flex flex-column gap-2" id="chapterTopicsList">
+                <!-- Dynamically populated -->
+              </div>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- Scripts -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="../assets/js/data.js"></script>
+  <script src="../assets/js/storage.js"></script>
+  <script src="../assets/js/syllabus-patch.js"></script>
+  <script src="../assets/js/auth.js"></script>
+  <script src="../assets/js/app.js"></script>
+
+  <script>
+    let currentTopic = null;
+    let currentSubject = null;
+    let currentChapter = null;
+    let currentMode = 'youtube';
+
+    document.addEventListener('DOMContentLoaded', async () => {
+      AuthService.requireAuth(['student']);
+      await StorageService.syncApprovedLessons(); loadTopicData();
+    });
+
+    function loadTopicData() {
+      const params = new URLSearchParams(window.location.search);
+      const topicId = params.get('topic') || 'topic_math_1';
+
+      const subjects = StorageService.getSubjects();
+      for (const sub of subjects) {
+        for (const chap of sub.chapters) {
+          const t = chap.topics.find(x => x.id === topicId);
+          if (t) {
+            currentTopic = t;
+            currentChapter = chap;
+            currentSubject = sub;
+            break;
+          }
+        }
+        if (currentTopic) break;
+      }
+
+      if (!currentTopic) {
+        currentSubject = subjects[0];
+        currentChapter = currentSubject.chapters[0];
+        currentTopic = currentChapter.topics[0];
+      }
+
+      // Populate UI text
+      document.getElementById('bcSubject').textContent = currentSubject.name;
+      document.getElementById('bcTopic').textContent = currentTopic.title;
+      document.getElementById('topicSubjectBadge').textContent = `${currentSubject.name} • ${currentSubject.standard}`;
+      document.getElementById('topicTitle').textContent = currentTopic.title;
+      document.getElementById('topicDuration').innerHTML = `<i class="fa-regular fa-clock me-1"></i> ${currentTopic.duration}`;
+      document.getElementById('topicXP').innerHTML = `<i class="fa-solid fa-bolt me-1"></i> +${currentTopic.xpAward} XP Reward`;
+      document.getElementById('topicNotesBody').textContent = currentTopic.notes;
+
+      // Robust Video URL resolution
+      const verifiedUrl = resolveEmbedUrl(currentTopic.videoUrl, currentTopic.id);
+      const frame = document.getElementById('lessonVideoFrame');
+      frame.src = verifiedUrl;
+
+      // Update external link
+      const rawWatchUrl = verifiedUrl.replace('/embed/', '/watch?v=').replace('-nocookie', '');
+      document.getElementById('btnExternalVideo').href = rawWatchUrl;
+
+      // HTML5 video source
+      const html5Player = document.getElementById('lessonHtml5Player');
+      const html5Source = document.getElementById('html5Source');
+      if (currentTopic.html5VideoUrl) {
+        html5Source.src = currentTopic.html5VideoUrl;
+        html5Player.load();
+      }
+
+      // Prepare simulation content
+      renderInteractiveSimulation(currentSubject.id, currentTopic.id);
+
+      if (currentTopic.quizId) {
+        document.getElementById('btnTakeQuiz').href = `quiz-play.html?id=${currentTopic.quizId}`;
+      } else {
+        document.getElementById('btnTakeQuiz').classList.add('d-none');
+      }
+
+      // Check if already completed
+      const currentUser = StorageService.getCurrentUser() || {};
+      const completed = currentUser.completedActivities || [];
+      const btnComplete = document.getElementById('btnMarkComplete');
+      const notice = document.getElementById('xpStatusNotice');
+
+      if (completed.includes(currentTopic.id)) {
+        btnComplete.innerHTML = `<i class="fa-solid fa-check-double"></i> Completed`;
+        btnComplete.className = 'btn btn-outline-success';
+        notice.textContent = 'You have already earned XP for completing this topic.';
+      }
+
+      // Populate Chapter Topics sidebar list
+      const listEl = document.getElementById('chapterTopicsList');
+      listEl.innerHTML = currentChapter.topics.map((t, idx) => {
+        const isCurrent = t.id === currentTopic.id;
+        const isDone = completed.includes(t.id);
+        return `
+          <a href="video-lesson.html?topic=${t.id}" class="p-2 rounded-3 border d-flex align-items-center justify-content-between text-decoration-none ${isCurrent ? 'bg-purple-subtle border-primary' : 'bg-light'}">
+            <div class="d-flex align-items-center gap-2">
+              <span class="badge ${isDone ? 'bg-success' : 'bg-secondary'} rounded-circle p-1" style="width: 20px; height: 20px; display:inline-flex; align-items:center; justify-content:center; font-size:0.65rem;">
+                ${isDone ? '✓' : idx + 1}
+              </span>
+              <span class="small fw-semibold text-dark ${isCurrent ? 'text-primary' : ''}">${t.title}</span>
+            </div>
+            <span class="small text-muted" style="font-size:0.75rem;">${t.duration}</span>
+          </a>
+        `;
+      }).join('');
+    }
+
+    // Resolves verified, high-availability embed URLs
+    function resolveEmbedUrl(rawUrl, topicId) {
+      const verifiedMap = {
+        'topic_math_1': 'https://www.youtube-nocookie.com/embed/l3XzepN03KQ',
+        'topic_math_2': 'https://www.youtube-nocookie.com/embed/znMs_J_pPzU',
+        'topic_math_3': 'https://www.youtube-nocookie.com/embed/xkh6n0rVspA',
+        'topic_math_4': 'https://www.youtube-nocookie.com/embed/m7UGh3k9Yv8',
+        'topic_sci_1': 'https://www.youtube-nocookie.com/embed/vt-zX7zNcvc',
+        'topic_sci_2': 'https://www.youtube-nocookie.com/embed/1sIWez9HAbA',
+        'topic_sci_3': 'https://www.youtube-nocookie.com/embed/URUJD5NEXC8',
+        'topic_eng_1': 'https://www.youtube-nocookie.com/embed/W1_IRU6zx9g',
+        'topic_soc_1': 'https://www.youtube-nocookie.com/embed/eA1pvh_g5F4'
+      };
+
+      if (verifiedMap[topicId]) {
+        return verifiedMap[topicId];
+      }
+
+      if (!rawUrl || rawUrl.includes('f15u5H_2G3k') || rawUrl.includes('e_Xw2eF1U6k')) {
+        return 'https://www.youtube-nocookie.com/embed/l3XzepN03KQ';
+      }
+
+      return rawUrl.replace('youtube.com', 'youtube-nocookie.com');
+    }
+
+    // Switch between YouTube, HTML5 Player, and Interactive Simulator
+    function switchPlayerMode(mode) {
+      currentMode = mode;
+      const wrapYt = document.getElementById('wrapYoutube');
+      const wrapHtml = document.getElementById('wrapHtml5');
+      const wrapSim = document.getElementById('wrapSimulation');
+
+      const btnYt = document.getElementById('btnModeYoutube');
+      const btnHtml = document.getElementById('btnModeHtml5');
+      const btnSim = document.getElementById('btnModeSim');
+
+      btnYt.className = mode === 'youtube' ? 'btn btn-sm btn-purple' : 'btn btn-sm btn-outline-purple';
+      btnHtml.className = mode === 'html5' ? 'btn btn-sm btn-purple' : 'btn btn-sm btn-outline-purple';
+      btnSim.className = mode === 'simulation' ? 'btn btn-sm btn-purple' : 'btn btn-sm btn-outline-purple';
+
+      wrapYt.classList.toggle('d-none', mode !== 'youtube');
+      wrapHtml.classList.toggle('d-none', mode !== 'html5');
+      wrapSim.classList.toggle('d-none', mode !== 'simulation');
+
+      const html5Video = document.getElementById('lessonHtml5Player');
+      if (mode === 'html5') {
+        html5Video.play().catch(e => console.log("Autoplay waiting for user gesture"));
+        showToast('HTML5 Player', 'Switched to Direct Video Player.', 'info');
+      } else {
+        html5Video.pause();
+      }
+
+      if (mode === 'simulation') {
+        showToast('Interactive Simulator', 'Switched to Hands-On Lab Simulation!', 'info');
+      }
+    }
+
+    function setHtml5Speed(speed, btn) {
+      const vid = document.getElementById('lessonHtml5Player');
+      vid.playbackRate = speed;
+      document.querySelectorAll('.speed-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      showToast('Playback Speed', `Speed set to ${speed}x`, 'info');
+    }
+
+    function handleMediaPlaybackStarted() {
+      document.getElementById('xpStatusNotice').textContent = "Lesson in progress. You can claim your +50 XP upon completion.";
+    }
+
+    function renderInteractiveSimulation(subjectId, topicId) {
+      const container = document.getElementById('simDynamicContent');
+      const titleEl = document.getElementById('simTitle');
+
+      if (subjectId === 'sub_sci') {
+        titleEl.innerHTML = `<i class="fa-solid fa-lightbulb text-warning me-2"></i> Ray Optics & Reflection Laboratory`;
+        container.innerHTML = `
+          <div class="row g-3 align-items-center">
+            <div class="col-md-7">
+              <div class="p-3 rounded-3" style="background: #120726; border: 1px solid #3A1F6E;">
+                <svg id="raySvg" viewBox="0 0 400 240" style="width: 100%; height: 220px;">
+                  <!-- Plane Mirror Surface -->
+                  <line x1="20" y1="200" x2="380" y2="200" stroke="#7135E8" stroke-width="4" stroke-linecap="round"/>
+                  <text x="200" y="225" fill="#A38ED4" font-size="12" text-anchor="middle">Plane Mirror Boundary (Reflective Surface)</text>
+                  <!-- Normal Line -->
+                  <line x1="200" y1="30" x2="200" y2="200" stroke="#E2D9F8" stroke-width="2" stroke-dasharray="6,4"/>
+                  <text x="208" y="45" fill="#E2D9F8" font-size="11">Normal (N)</text>
+                  <!-- Incident Ray -->
+                  <line id="simIncRay" x1="60" y1="60" x2="200" y2="200" stroke="#EF4444" stroke-width="3" stroke-linecap="round"/>
+                  <!-- Reflected Ray -->
+                  <line id="simRefRay" x1="200" y1="200" x2="340" y2="60" stroke="#10B981" stroke-width="3" stroke-linecap="round"/>
+                  <!-- Incident Angle Arc -->
+                  <circle cx="200" cy="200" r="4" fill="#FFB800"/>
+                  <text id="simAngleText" x="200" y="110" fill="#FFB800" font-size="14" font-weight="bold" text-anchor="middle">∠i = 45° | ∠r = 45°</text>
+                </svg>
+              </div>
+            </div>
+            <div class="col-md-5">
+              <h6 class="text-warning fw-bold mb-2">Adjust Incident Angle (i):</h6>
+              <div class="mb-3">
+                <input type="range" class="form-range" id="angleSlider" min="15" max="75" value="45" oninput="updateOpticsSim(this.value)">
+                <div class="d-flex justify-content-between small text-white-50">
+                  <span>15° (Steep)</span>
+                  <span id="sliderValDisplay" class="text-warning fw-bold">45°</span>
+                  <span>75° (Grazing)</span>
+                </div>
+              </div>
+              <div class="p-2 rounded bg-dark border border-secondary small">
+                <strong class="text-success"><i class="fa-solid fa-check me-1"></i> First Law of Reflection Verified:</strong>
+                <p class="mb-0 text-white-50 mt-1">The angle of incidence strictly equals the angle of reflection ($i = r$) across all surface orientations.</p>
+              </div>
+            </div>
+          </div>
+        `;
+      } else {
+        // Mathematics: Linear Equations Balance Beam
+        titleEl.innerHTML = `<i class="fa-solid fa-scale-balanced text-warning me-2"></i> Algebraic Balance Scale Simulator`;
+        container.innerHTML = `
+          <div class="row g-3 align-items-center">
+            <div class="col-12">
+              <div class="p-3 rounded-3" style="background: #120726; border: 1px solid #3A1F6E;">
+                <div class="text-center mb-3">
+                  <h4 class="fw-bold text-warning mb-1" id="mathEqText">3x + 5 = 20</h4>
+                  <p class="small text-white-50">Solve for variable x by keeping both scale pans balanced</p>
+                </div>
+                <div class="d-flex justify-content-center gap-2 mb-3">
+                  <button type="button" class="btn btn-sm btn-outline-light" onclick="solveMathStep(1)">Step 1: Subtract 5</button>
+                  <button type="button" class="btn btn-sm btn-outline-light" onclick="solveMathStep(2)">Step 2: Divide by 3</button>
+                  <button type="button" class="btn btn-sm btn-warning" onclick="solveMathStep(0)">Reset Equation</button>
+                </div>
+                <div class="p-3 bg-dark rounded border border-secondary text-center">
+                  <div class="h5 fw-bold text-success mb-0" id="mathStepResult">Balance State: Equilibrium (3x + 5 = 20)</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+    }
+
+    function updateOpticsSim(deg) {
+      document.getElementById('sliderValDisplay').textContent = `${deg}°`;
+      const rad = (deg * Math.PI) / 180;
+      const len = 180;
+      const incX = 200 - len * Math.sin(rad);
+      const incY = 200 - len * Math.cos(rad);
+      const refX = 200 + len * Math.sin(rad);
+      const refY = 200 - len * Math.cos(rad);
+
+      const incRay = document.getElementById('simIncRay');
+      const refRay = document.getElementById('simRefRay');
+      const angleText = document.getElementById('simAngleText');
+
+      if (incRay && refRay && angleText) {
+        incRay.setAttribute('x1', incX);
+        incRay.setAttribute('y1', incY);
+        refRay.setAttribute('x2', refX);
+        refRay.setAttribute('y2', refY);
+        angleText.textContent = `∠i = ${deg}° | ∠r = ${deg}°`;
+      }
+    }
+
+    function solveMathStep(step) {
+      const eqEl = document.getElementById('mathEqText');
+      const resEl = document.getElementById('mathStepResult');
+      if (step === 1) {
+        eqEl.textContent = "3x = 15";
+        resEl.textContent = "Step 1 Applied: Subtracted 5 from both sides -> 3x = 15";
+        resEl.className = "h5 fw-bold text-warning mb-0";
+      } else if (step === 2) {
+        eqEl.textContent = "x = 5";
+        resEl.textContent = "Step 2 Applied: Divided both sides by 3 -> Solution x = 5 (Verified!)";
+        resEl.className = "h5 fw-bold text-success mb-0";
+      } else {
+        eqEl.textContent = "3x + 5 = 20";
+        resEl.textContent = "Balance State: Equilibrium (3x + 5 = 20)";
+        resEl.className = "h5 fw-bold text-white mb-0";
+      }
+    }
+
+    function handleSimulationComplete() {
+      showToast('Mastery Recorded', 'Interactive concept simulation completed! Click "Mark as Completed" to claim XP.', 'success');
+      document.getElementById('xpStatusNotice').textContent = "Interactive simulation completed! Click Mark as Completed below.";
+    }
+
+    function handleMarkCompleted() {
+      if (!currentTopic) return;
+      const res = StorageService.awardActivityXP(currentTopic.id, currentTopic.xpAward, currentTopic.title);
+
+      if (res.success) {
+        showToast('Lesson Completed!', res.message, 'success');
+        document.getElementById('btnMarkComplete').innerHTML = `<i class="fa-solid fa-check-double"></i> Completed`;
+        document.getElementById('btnMarkComplete').className = 'btn btn-outline-success';
+        document.getElementById('xpStatusNotice').textContent = 'XP earned! Great job on completing this lesson.';
+      } else if (res.duplicate) {
+        showToast('Already Completed', res.message, 'warning');
+      } else {
+        showToast('Notice', res.message, 'info');
+      }
+    }
+  </script>
+<script>(function(){const R=[[["exponent", "power", "factoriz", "algebra", "polynomial", "linear equation"], "https://www.youtube.com/embed/lDie9CnFgUg"], [["cube", "square"], "https://www.youtube.com/embed/J0KKBJcvu2I"], [["angle", "polygon", "quadrilateral", "triangle", "circle", "lines", "geometry", "euclid"], "https://www.youtube.com/embed/H-de6Tkxxqo"], [["fraction", "decimal", "percentage", "rational", "integer", "number", "factor", "multiple", "mensuration", "area", "volume", "data", "statistic", "probability", "coordinate", "measurement"], "https://www.youtube.com/embed/tDQipNhRCtc"], [["cell", "tissue", "plant", "animal", "crop", "nutrition", "respiration", "reproduction", "microorganism", "forest", "environment", "food"], "https://www.youtube.com/embed/URUJD5NEXC8"], [["light", "reflection", "shadow", "sound", "force", "pressure", "motion", "gravitation", "work", "energy", "friction", "electric", "magnet", "heat"], "https://www.youtube.com/embed/kKKM8Y-u7ds"], [["matter", "atom", "molecule", "acid", "base", "salt", "chemical", "pure", "separation", "sorting", "combustion", "coal", "petroleum"], "https://www.youtube.com/embed/FSyAehMdpyI"], [["python", "algorithm", "flowchart", "scratch", "problem solving", "binary"], "https://www.youtube.com/embed/kqtD5dpn9C8"], [["html", "css", "web", "database", "sql", "artificial intelligence", "ai ", "network", "internet", "cyber", "computer", "software", "hardware"], "https://www.youtube.com/embed/3QhU9jd03a0"], [["revolution", "hitler", "nazism", "colonialism", "1857", "freedom", "harappa", "civilization", "kingdom", "sultan", "mughal", "history", "constitution", "democracy", "parliament", "judiciary", "government", "globe", "map", "climate", "earth", "india", "resource"], "https://www.youtube.com/embed/Yocja_N5s1I"], [["noun", "pronoun", "adjective", "verb", "adverb", "tense", "voice", "speech", "clause", "sentence", "grammar", "writing", "comprehension", "story", "essay", "poetry", "vocabulary"], "https://www.youtube.com/embed/0l69KEx7GQo"]];function pick(t){t=(t||"").toLowerCase();for(const[ks,u]of R){if(ks.some(k=>t.includes(k)))return u;}return"https://www.youtube.com/embed/lDie9CnFgUg";}function fixVid(){const title=(document.querySelector("h1,h2,h3,.lesson-title")?.textContent||"")+" "+(document.body.innerText.slice(0,600));const u=pick(title);document.querySelectorAll("iframe").forEach(f=>{if(f.src!==u)f.src=u;});}window.addEventListener("load",()=>{setTimeout(fixVid,100);setTimeout(fixVid,600);});})();</script>
+</body>
+</html>

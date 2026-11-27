@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Content Approvals – LeFun Admin Portal</title>
+  
+  <!-- Bootstrap 5 CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <!-- Font Awesome 6 Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <!-- Core Design System -->
+  <link rel="stylesheet" href="../assets/css/main.css">
+  <link rel="stylesheet" href="../assets/css/dashboard.css">
+</head>
+<body>
+
+  <div id="toast-container"></div>
+
+  <div class="app-layout">
+    <!-- ADMIN SIDEBAR -->
+    <aside class="app-sidebar">
+      <div class="sidebar-header">
+        <a href="dashboard.html" class="sidebar-brand">
+          <img src="../assets/images/logo-white.svg" alt="LeFun Logo">
+        </a>
+        <button class="sidebar-close-btn"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+
+      <div class="sidebar-menu-wrapper">
+        <div class="sidebar-section-title">Administration</div>
+        <ul class="sidebar-nav">
+          <li class="sidebar-nav-item"><a href="dashboard.html" class="nav-link"><i class="fa-solid fa-gauge-high"></i><span>Dashboard</span></a></li>
+          <li class="sidebar-nav-item"><a href="users.html" class="nav-link"><i class="fa-solid fa-users"></i><span>User Management</span></a></li>
+          <li class="sidebar-nav-item"><a href="content-approvals.html" class="nav-link active"><i class="fa-solid fa-clipboard-check"></i><span>Content Approvals</span></a></li>
+          <li class="sidebar-nav-item"><a href="syllabus.html" class="nav-link"><i class="fa-solid fa-sitemap"></i><span>Syllabus & Topics</span></a></li>
+          <li class="sidebar-nav-item"><a href="quiz-management.html" class="nav-link"><i class="fa-solid fa-circle-question"></i><span>Quiz Manager</span></a></li>
+          <li class="sidebar-nav-item"><a href="competition-management.html" class="nav-link"><i class="fa-solid fa-trophy"></i><span>Competitions</span></a></li>
+        </ul>
+
+        <div class="sidebar-section-title">Governance</div>
+        <ul class="sidebar-nav">
+          <li class="sidebar-nav-item"><a href="reports.html" class="nav-link"><i class="fa-solid fa-chart-line"></i><span>Analytics & Reports</span></a></li>
+          <li class="sidebar-nav-item"><a href="audit-logs.html" class="nav-link"><i class="fa-solid fa-shield-halved"></i><span>Audit Logs</span></a></li>
+          <li class="sidebar-nav-item"><a href="settings.html" class="nav-link"><i class="fa-solid fa-sliders"></i><span>System Settings</span></a></li>
+          <li class="sidebar-nav-item"><a href="../index.html" class="nav-link"><i class="fa-solid fa-globe"></i><span>Public Site</span></a></li>
+        </ul>
+      </div>
+
+      <div class="sidebar-footer">
+        <div class="user-mini-card">
+          <img src="../assets/images/avatar-admin.svg" alt="Avatar" class="user-mini-avatar">
+          <div class="user-mini-info">
+            <div class="user-mini-name">System Admin</div>
+            <div class="user-mini-role">Super Administrator</div>
+          </div>
+          <button class="user-mini-logout" onclick="App.logoutUser()"><i class="fa-solid fa-right-from-bracket"></i></button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- MAIN APP CONTENT -->
+    <div class="app-main">
+      <header class="app-topbar">
+        <div class="topbar-left">
+          <button class="sidebar-toggle-btn"><i class="fa-solid fa-bars"></i></button>
+          <div class="topbar-search-box">
+            <i class="fa-solid fa-magnifying-glass"></i>
+            <input type="text" class="topbar-search-input" placeholder="Search submissions to review...">
+          </div>
+        </div>
+        <div class="topbar-right">
+          <div class="user-profile-chip">
+            <img src="../assets/images/avatar-admin.svg" alt="Admin">
+            <div class="user-profile-chip-info">
+              <span class="user-profile-chip-name">System Admin</span>
+              <span class="user-profile-chip-sub">ADMINISTRATOR</span>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <main class="app-content">
+        <!-- Breadcrumb -->
+        <ul class="breadcrumb-custom">
+          <li><a href="dashboard.html">Admin Portal</a></li>
+          <li class="separator"><i class="fa-solid fa-chevron-right"></i></li>
+          <li>Content Approvals</li>
+        </ul>
+
+        <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
+          <div>
+            <h2 class="fw-bold text-dark mb-1">Contributor Review Queue</h2>
+            <p class="text-muted small mb-0">Inspect educational lessons, evaluate curriculum alignment, approve or provide revision feedback.</p>
+          </div>
+        </div>
+
+        <!-- Filter Pills -->
+        <div class="nav-pills-auth mb-4" id="approvalFilterTabs">
+          <button class="nav-link active" onclick="setApprovalFilter('Pending', this)"><i class="fa-solid fa-hourglass-half me-1"></i> Pending Review</button>
+          <button class="nav-link" onclick="setApprovalFilter('Approved', this)"><i class="fa-solid fa-circle-check me-1"></i> Approved Content</button>
+          <button class="nav-link" onclick="setApprovalFilter('Rejected', this)"><i class="fa-solid fa-circle-xmark me-1"></i> Rejected / Revisions</button>
+          <button class="nav-link" onclick="setApprovalFilter('all', this)"><i class="fa-solid fa-layer-group me-1"></i> All Submissions</button>
+        </div>
+
+        <div class="card-custom">
+          <div class="table-responsive">
+            <table class="table-custom">
+              <thead>
+                <tr>
+                  <th>Lesson / Topic</th>
+                  <th>Contributor</th>
+                  <th>Standard & Subject</th>
+                  <th>Date</th>
+                  <th>Status</th>
+                  <th class="text-end">Evaluation Actions</th>
+                </tr>
+              </thead>
+              <tbody id="approvalsTableBody">
+                <!-- Dynamically populated -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- Review / Preview Modal -->
+  <div class="modal fade" id="previewModal" tabindex="-1">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+      <div class="modal-content modal-content-custom">
+        <div class="modal-header modal-header-custom">
+          <h5 class="modal-title fw-bold text-dark" id="previewModalTitle">Review Content</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body p-4">
+          <div class="row g-3">
+            <div class="col-12">
+              <div class="p-3 bg-light rounded-3">
+                <span class="badge bg-purple text-primary mb-2" id="previewModalBadge">Subject</span>
+                <h5 class="fw-bold text-dark mb-1" id="previewModalHeader">Title</h5>
+                <p class="text-muted small mb-2" id="previewModalContributor">Submitted by</p>
+                <p class="text-secondary small mb-0" id="previewModalDesc">Description</p>
+              </div>
+            </div>
+            <div class="col-12" id="previewVideoContainer">
+              <div class="d-flex justify-content-between align-items-center mb-1">
+                <label class="form-label small fw-bold mb-0">Video Lesson Preview:</label>
+                <a id="previewExternalLink" href="#" target="_blank" class="btn btn-sm btn-link text-primary p-0 text-decoration-none small">
+                  <i class="fa-solid fa-arrow-up-right-from-square me-1"></i> Open Video Directly
+                </a>
+              </div>
+              <div class="ratio ratio-16x9 rounded-3 overflow-hidden border bg-black shadow-sm">
+                <iframe 
+                  id="previewIframe" 
+                  src="" 
+                  title="Educational Lesson Video"
+                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" 
+                  referrerpolicy="strict-origin-when-cross-origin"
+                  allowfullscreen>
+                </iframe>
+              </div>
+            </div>
+            <div class="col-12">
+              <label class="form-label small fw-bold">Admin Review Notes / Revision Feedback:</label>
+              <textarea class="form-control" id="adminFeedbackInput" rows="2" placeholder="e.g. Approved. Well structured diagrams and audio quality."></textarea>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer modal-footer-custom justify-content-between">
+          <button type="button" class="btn btn-outline-danger" onclick="executeReject()">
+            <i class="fa-solid fa-xmark me-1"></i> Request Revision / Reject
+          </button>
+          <button type="button" class="btn btn-success" onclick="executeApprove()">
+            <i class="fa-solid fa-check me-1"></i> Approve & Publish to Students
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Scripts -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="../assets/js/data.js"></script>
+  <script src="../assets/js/storage.js"></script>
+  <script src="../assets/js/syllabus-patch.js"></script>
+  <script src="../assets/js/auth.js"></script>
+  <script src="../assets/js/app.js"></script>
+
+  <script>
+    let activeFilter = 'Pending';
+    let currentReviewId = null;
+
+    document.addEventListener('DOMContentLoaded', () => {
+      AuthService.requireAuth(['admin']);
+      StorageService.syncSubmissions().then(() => renderApprovals());
+    });
+
+    function setApprovalFilter(status, btn) {
+      activeFilter = status;
+      document.querySelectorAll('#approvalFilterTabs .nav-link').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      StorageService.syncSubmissions().then(() => renderApprovals());
+    }
+
+    function renderApprovals() {
+      const all = StorageService.getSubmissions();
+      const tbody = document.getElementById('approvalsTableBody');
+
+      let list = all;
+      if (activeFilter !== 'all') {
+        list = all.filter(s => s.status === activeFilter);
+      }
+
+      if (list.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="6" class="text-center py-4 text-muted">No content found under '${activeFilter}'.</td></tr>`;
+        return;
+      }
+
+      const badgeStyles = {
+        'Approved': 'bg-success-subtle text-success',
+        'Pending': 'bg-warning-subtle text-warning',
+        'Rejected': 'bg-danger-subtle text-danger'
+      };
+
+      tbody.innerHTML = list.map(s => `
+        <tr>
+          <td>
+            <strong class="text-dark">${s.title}</strong>
+            <div class="small text-muted">${s.topic || s.chapter}</div>
+          </td>
+          <td class="small text-dark">${s.contributorName}</td>
+          <td><span class="badge-custom badge-purple">${s.subject} • ${s.standard}</span></td>
+          <td class="text-muted small">${s.submittedDate}</td>
+          <td>
+            <span class="badge ${badgeStyles[s.status] || 'bg-secondary'} rounded-pill px-3 py-1">
+              ${s.status}
+            </span>
+          </td>
+          <td class="text-end">
+            <button class="btn btn-sm btn-purple" onclick="openReviewModal('${s.id}')">
+              <i class="fa-solid fa-clipboard-check me-1"></i> Evaluate
+            </button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function sanitizeVideoUrl(raw) {
+      if (!raw || raw.includes('f15u5H_2G3k') || raw.includes('e_Xw2eF1U6k')) {
+        return 'https://www.youtube-nocookie.com/embed/1sIWez9HAbA';
+      }
+      if (raw.includes('watch?v=')) {
+        const id = raw.split('watch?v=')[1]?.split('&')[0];
+        return `https://www.youtube-nocookie.com/embed/${id}`;
+      }
+      if (raw.includes('youtu.be/')) {
+        const id = raw.split('youtu.be/')[1]?.split('?')[0];
+        return `https://www.youtube-nocookie.com/embed/${id}`;
+      }
+      if (raw.includes('youtube.com/embed/')) {
+        return raw.replace('youtube.com/embed/', 'youtube-nocookie.com/embed/');
+      }
+      return raw;
+    }
+
+    function openReviewModal(id) {
+      currentReviewId = id;
+      const s = StorageService.getSubmissions().find(x => x.id === id);
+      if (!s) return;
+
+      document.getElementById('previewModalHeader').textContent = s.title;
+      document.getElementById('previewModalBadge').textContent = `${s.subject} • ${s.standard}`;
+      document.getElementById('previewModalContributor').textContent = `Submitted by: ${s.contributorName} on ${s.submittedDate}`;
+      document.getElementById('previewModalDesc').textContent = s.description || 'Lesson description mapped to syllabus chapter.';
+      document.getElementById('adminFeedbackInput').value = s.feedback || '';
+
+      const cleanUrl = sanitizeVideoUrl(s.videoUrl);
+      const frame = document.getElementById('previewIframe');
+      frame.src = cleanUrl;
+
+      const extLink = document.getElementById('previewExternalLink');
+      if (cleanUrl.includes('embed/')) {
+        const vId = cleanUrl.split('embed/')[1]?.split('?')[0];
+        extLink.href = `https://www.youtube.com/watch?v=${vId}`;
+      } else {
+        extLink.href = cleanUrl;
+      }
+
+      new bootstrap.Modal(document.getElementById('previewModal')).show();
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      const modalEl = document.getElementById('previewModal');
+      if (modalEl) {
+        modalEl.addEventListener('hidden.bs.modal', () => {
+          const frame = document.getElementById('previewIframe');
+          if (frame) frame.src = '';
+        });
+      }
+    });
+
+    async function executeApprove() {
+      if (!currentReviewId) return;
+      const feedback = document.getElementById('adminFeedbackInput').value.trim() || 'Approved. High instructional quality.';
+      await StorageService.updateSubmissionStatus(currentReviewId, 'Approved', feedback);
+      showToast('Approved', 'Content approved and published to students!', 'success');
+      bootstrap.Modal.getInstance(document.getElementById('previewModal')).hide();
+      StorageService.syncSubmissions().then(() => renderApprovals());
+    }
+
+    async function executeReject() {
+      if (!currentReviewId) return;
+      const feedback = document.getElementById('adminFeedbackInput').value.trim();
+      if (!feedback) {
+        alert("Please provide revision feedback explaining what needs improvement.");
+        return;
+      }
+      await StorageService.updateSubmissionStatus(currentReviewId, 'Rejected', feedback);
+      showToast('Status Updated', 'Submission marked as Rejected / Revision Needed with feedback.', 'warning');
+      bootstrap.Modal.getInstance(document.getElementById('previewModal')).hide();
+      StorageService.syncSubmissions().then(() => renderApprovals());
+    }
+  </script>
+</body>
+</html>

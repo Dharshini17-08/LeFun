@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 80" fill="none">
+  <circle cx="40" cy="40" r="38" fill="#FEFCE8" stroke="#EAB308" stroke-width="3"/>
+  <circle cx="40" cy="40" r="28" fill="#FEF08A"/>
+  <path d="M30 26H50V36C50 42 45 46 40 46C35 46 30 42 30 36V26Z" fill="#CA8A04"/>
+  <path d="M30 30H24C24 36 28 38 30 38V30Z" fill="#EAB308"/>
+  <path d="M50 30H56C56 36 52 38 50 38V30Z" fill="#EAB308"/>
+  <rect x="36" y="46" width="8" height="6" fill="#A16207"/>
+  <rect x="32" y="52" width="16" height="4" rx="2" fill="#854D0E"/>
+  <text x="40" y="68" text-anchor="middle" font-family="'Segoe UI', sans-serif" font-size="8" font-weight="700" fill="#713F12">CHAMPION</text>
+</svg>

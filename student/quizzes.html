@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Quizzes – LeFun</title>
+  
+  <!-- Bootstrap 5 CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <!-- Font Awesome 6 Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <!-- Core Design System -->
+  <link rel="stylesheet" href="../assets/css/main.css">
+  <link rel="stylesheet" href="../assets/css/dashboard.css">
+</head>
+<body>
+
+  <div id="toast-container"></div>
+
+  <div class="app-layout">
+    <!-- SIDEBAR -->
+    <aside class="app-sidebar">
+      <div class="sidebar-header">
+        <a href="dashboard.html" class="sidebar-brand">
+          <img src="../assets/images/logo-white.svg" alt="LeFun Logo">
+        </a>
+        <button class="sidebar-close-btn" aria-label="Close Sidebar"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+
+      <div class="sidebar-menu-wrapper">
+        <div class="sidebar-section-title">Main Menu</div>
+        <ul class="sidebar-nav">
+          <li class="sidebar-nav-item"><a href="dashboard.html" class="nav-link"><i class="fa-solid fa-house"></i><span>Dashboard</span></a></li>
+          <li class="sidebar-nav-item"><a href="my-learning.html" class="nav-link"><i class="fa-solid fa-book-open"></i><span>My Learning</span></a></li>
+          <li class="sidebar-nav-item"><a href="quizzes.html" class="nav-link active"><i class="fa-solid fa-circle-question"></i><span>Quizzes</span></a></li>
+          <li class="sidebar-nav-item"><a href="achievements.html" class="nav-link"><i class="fa-solid fa-award"></i><span>Achievements</span></a></li>
+          <li class="sidebar-nav-item"><a href="leaderboard.html" class="nav-link"><i class="fa-solid fa-trophy"></i><span>Leaderboard</span></a></li>
+          <li class="sidebar-nav-item"><a href="../competitions/index.html" class="nav-link"><i class="fa-solid fa-flag-checkered"></i><span>Competitions</span></a></li>
+        </ul>
+        <div class="sidebar-section-title">Preferences</div>
+        <ul class="sidebar-nav">
+          <li class="sidebar-nav-item"><a href="settings.html" class="nav-link"><i class="fa-solid fa-gear"></i><span>Settings</span></a></li>
+          <li class="sidebar-nav-item"><a href="../index.html" class="nav-link"><i class="fa-solid fa-globe"></i><span>Public Site</span></a></li>
+        </ul>
+      </div>
+
+      <div class="sidebar-footer">
+        <div class="user-mini-card">
+          <img src="../assets/images/avatar-student.svg" alt="Avatar" class="user-mini-avatar">
+          <div class="user-mini-info">
+            <div class="user-mini-name">Alex Morgan</div>
+            <div class="user-mini-role">Student • Class 8</div>
+          </div>
+          <button class="user-mini-logout" onclick="App.logoutUser()"><i class="fa-solid fa-right-from-bracket"></i></button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- MAIN APP CONTENT -->
+    <div class="app-main">
+      <header class="app-topbar">
+        <div class="topbar-left">
+          <button class="sidebar-toggle-btn"><i class="fa-solid fa-bars"></i></button>
+          <div class="topbar-search-box">
+            <i class="fa-solid fa-magnifying-glass"></i>
+            <input type="text" class="topbar-search-input" placeholder="Search quizzes...">
+          </div>
+        </div>
+        <div class="topbar-right">
+          <div class="user-profile-chip">
+            <img src="../assets/images/avatar-student.svg" alt="Profile">
+            <div class="user-profile-chip-info">
+              <span class="user-profile-chip-name">Alex Morgan</span>
+              <span class="user-profile-chip-sub">STUDENT • Class 8</span>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      
+      <div id="aiQuizGenCard" class="card border-0 shadow-sm mb-4 p-4" style="background: linear-gradient(135deg, #321477, #7135E8); color: #fff; border-radius: 14px;">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+          <div>
+            <span class="badge bg-warning text-dark mb-2">AI Quiz Generator • Minimum 20 Questions</span>
+            <h5 class="fw-bold mb-1">Generate Subject & Standard Practice Quiz (Standards 5–9)</h5>
+            <p class="mb-0 small opacity-75">Generates 20 syllabus-aligned questions with instant evaluation and step-by-step explanations.</p>
+          </div>
+          <div class="d-flex flex-wrap gap-2">
+            <select id="aiGenStd" class="form-select form-select-sm" style="width:120px;">
+              <option>Class 5</option><option>Class 6</option><option>Class 7</option><option selected>Class 8</option><option>Class 9</option>
+            </select>
+            <select id="aiGenSubj" class="form-select form-select-sm" style="width:155px;">
+              <option>Mathematics</option><option selected>Science</option><option>English</option><option>Social Studies</option><option>Computer Science</option>
+            </select>
+            <button class="btn btn-warning btn-sm fw-bold px-3" onclick="launchAI20Quiz(document.getElementById('aiGenSubj').value, document.getElementById('aiGenStd').value, 'All Topics')">
+              <i class="fa-solid fa-wand-magic-sparkles me-1"></i> Start 20-Q Quiz
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <main class="app-content">
+        <!-- Breadcrumb -->
+        <ul class="breadcrumb-custom">
+          <li><a href="dashboard.html">Dashboard</a></li>
+          <li class="separator"><i class="fa-solid fa-chevron-right"></i></li>
+          <li>Quizzes</li>
+        </ul>
+
+        <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
+          <div>
+            <h2 class="fw-bold text-dark mb-1">Interactive Topic Quizzes</h2>
+            <p class="text-muted small mb-0">Test your mastery, beat the countdown timer, and earn XP badges.</p>
+          </div>
+        </div>
+
+        <!-- Filter Tabs -->
+        <div class="nav-pills-auth mb-4" id="quizTabs">
+          <button class="nav-link active" onclick="filterQuizzes('all', this)"><i class="fa-solid fa-border-all me-1"></i> All Quizzes</button>
+          <button class="nav-link" onclick="filterQuizzes('Mathematics', this)"><i class="fa-solid fa-calculator me-1"></i> Mathematics</button>
+          <button class="nav-link" onclick="filterQuizzes('Science', this)"><i class="fa-solid fa-flask-vial me-1"></i> Science</button>
+          <button class="nav-link" onclick="filterQuizzes('English', this)"><i class="fa-solid fa-book-open me-1"></i> English</button>
+          <button class="nav-link" onclick="filterQuizzes('Social Studies', this)"><i class="fa-solid fa-earth-americas me-1"></i> Social Studies</button>
+        </div>
+
+        <!-- Quizzes Grid -->
+        <div class="row g-4 mb-5" id="quizzesGrid">
+          <!-- Dynamically populated -->
+        </div>
+
+        <!-- Quiz History Table -->
+        <div class="card-custom">
+          <div class="d-flex align-items-center justify-content-between mb-3">
+            <h4 class="fw-bold mb-0" style="font-size: 1.15rem;">
+              <i class="fa-solid fa-clock-rotate-left text-primary me-2"></i> My Quiz Attempt History
+            </h4>
+            <span class="small text-muted">Latest assessments</span>
+          </div>
+          
+          <div class="table-responsive">
+            <table class="table-custom">
+              <thead>
+                <tr>
+                  <th>Quiz Assessment</th>
+                  <th>Date Attempted</th>
+                  <th>Score</th>
+                  <th>Status</th>
+                  <th>XP Earned</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="quizHistoryBody">
+                <!-- Dynamically populated -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- Scripts -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="../assets/js/data.js"></script>
+  <script src="../assets/js/storage.js"></script>
+  <script src="../assets/js/syllabus-patch.js"></script>
+  <script src="../assets/js/auth.js"></script>
+  <script src="../assets/js/app.js"></script>
+
+  <script>
+    let activeFilter = 'all';
+
+    document.addEventListener('DOMContentLoaded', () => {
+      AuthService.requireAuth(['student']);
+      renderQuizzes();
+      renderHistory();
+    });
+
+    function filterQuizzes(subject, btn) {
+      activeFilter = subject;
+      document.querySelectorAll('#quizTabs .nav-link').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      renderQuizzes();
+    }
+
+    function renderQuizzes() {
+      const container = document.getElementById('quizzesGrid');
+      const allQuizzes = StorageService.getQuizzes();
+      const currentUser = StorageService.getCurrentUser() || {};
+      const history = currentUser.quizHistory || [];
+
+      let list = allQuizzes;
+      if (activeFilter !== 'all') {
+        list = allQuizzes.filter(q => q.subject === activeFilter);
+      }
+
+      container.innerHTML = list.map(quiz => {
+        const pastAttempt = history.find(h => h.quizId === quiz.id);
+        const mins = Math.floor(quiz.durationSeconds / 60);
+
+        return `
+          <div class="col-md-6 col-lg-3">
+            <div class="card p-3 border rounded-4 h-100 shadow-sm d-flex flex-column justify-content-between">
+              <div>
+                <div class="d-flex align-items-center justify-content-between mb-2">
+                  <span class="badge-custom badge-purple" style="font-size:0.7rem;">${quiz.subject}</span>
+                  <span class="small text-muted"><i class="fa-regular fa-clock me-1"></i> ${mins} mins</span>
+                </div>
+                <h5 class="fw-bold text-dark mb-2">${quiz.title}</h5>
+                <div class="small text-muted mb-3">
+                  <div><i class="fa-solid fa-list-check me-1"></i> ${quiz.questions.length} Questions (MCQ)</div>
+                  <div class="text-warning fw-semibold mt-1"><i class="fa-solid fa-bolt me-1"></i> +${quiz.xpReward} XP</div>
+                </div>
+              </div>
+
+              <div>
+                ${pastAttempt ? `
+                  <div class="d-flex align-items-center justify-content-between p-2 bg-light rounded-3 mb-2 small">
+                    <span class="text-muted">Best Score:</span>
+                    <strong class="${pastAttempt.score >= 70 ? 'text-success' : 'text-danger'}">${pastAttempt.score}%</strong>
+                  </div>
+                ` : `
+                  <div class="p-2 bg-light rounded-3 mb-2 small text-muted text-center">Not yet attempted</div>
+                `}
+                <a href="quiz-play.html?id=${quiz.id}" class="btn btn-purple w-100 btn-sm py-2">
+                  <i class="fa-solid fa-play"></i> ${pastAttempt ? 'Retake Quiz' : 'Start Quiz'}
+                </a>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderHistory() {
+      const tbody = document.getElementById('quizHistoryBody');
+      const currentUser = StorageService.getCurrentUser() || {};
+      const history = currentUser.quizHistory || [];
+
+      if (history.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="6" class="text-center py-4 text-muted">No quizzes completed yet. Take your first quiz above!</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = history.map(h => `
+        <tr>
+          <td><strong class="text-dark">${h.title}</strong></td>
+          <td class="text-muted">${h.date}</td>
+          <td><span class="fw-bold ${h.score >= 70 ? 'text-success' : 'text-danger'}">${h.score}%</span> (${h.rawScore || 0}/${h.totalQuestions || 0})</td>
+          <td>
+            <span class="badge ${h.score >= 70 ? 'bg-success-subtle text-success' : 'bg-danger-subtle text-danger'} rounded-pill px-3 py-1">
+              ${h.score >= 70 ? 'Passed' : 'Needs Practice'}
+            </span>
+          </td>
+          <td><span class="text-warning fw-bold"><i class="fa-solid fa-bolt me-1"></i> +${h.xpEarned || 0} XP</span></td>
+          <td>
+            <a href="quiz-play.html?id=${h.quizId}" class="btn btn-sm btn-subtle-purple">Retake</a>
+          </td>
+        </tr>
+      `).join('');
+    }
+  </script>
+</body>
+</html>

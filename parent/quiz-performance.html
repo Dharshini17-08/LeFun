@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Quiz Performance – LeFun Parent Portal</title>
+  
+  <!-- Bootstrap 5 CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <!-- Font Awesome 6 Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <!-- Core Design System -->
+  <link rel="stylesheet" href="../assets/css/main.css">
+  <link rel="stylesheet" href="../assets/css/dashboard.css">
+</head>
+<body>
+
+  <div id="toast-container"></div>
+
+  <div class="app-layout">
+    <!-- SIDEBAR -->
+    <aside class="app-sidebar">
+      <div class="sidebar-header">
+        <a href="dashboard.html" class="sidebar-brand">
+          <img src="../assets/images/logo-white.svg" alt="LeFun Logo">
+        </a>
+        <button class="sidebar-close-btn"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+
+      <div class="sidebar-menu-wrapper">
+        <div class="sidebar-section-title">Parental Controls</div>
+        <ul class="sidebar-nav">
+          <li class="sidebar-nav-item"><a href="dashboard.html" class="nav-link"><i class="fa-solid fa-chart-line"></i><span>Dashboard</span></a></li>
+          <li class="sidebar-nav-item"><a href="child-progress.html" class="nav-link"><i class="fa-solid fa-chart-pie"></i><span>Child Progress</span></a></li>
+          <li class="sidebar-nav-item"><a href="quiz-performance.html" class="nav-link active"><i class="fa-solid fa-square-poll-vertical"></i><span>Quiz Reports</span></a></li>
+          <li class="sidebar-nav-item"><a href="achievements.html" class="nav-link"><i class="fa-solid fa-award"></i><span>Achievements</span></a></li>
+          <li class="sidebar-nav-item"><a href="competition-results.html" class="nav-link"><i class="fa-solid fa-trophy"></i><span>Competitions</span></a></li>
+          <li class="sidebar-nav-item"><a href="notifications.html" class="nav-link"><i class="fa-solid fa-bell"></i><span>Alerts</span></a></li>
+        </ul>
+        <div class="sidebar-section-title">Settings</div>
+        <ul class="sidebar-nav">
+          <li class="sidebar-nav-item"><a href="settings.html" class="nav-link"><i class="fa-solid fa-gear"></i><span>Settings</span></a></li>
+          <li class="sidebar-nav-item"><a href="../index.html" class="nav-link"><i class="fa-solid fa-globe"></i><span>Public Site</span></a></li>
+        </ul>
+      </div>
+
+      <div class="sidebar-footer">
+        <div class="user-mini-card">
+          <img src="../assets/images/avatar-parent.svg" alt="Avatar" class="user-mini-avatar">
+          <div class="user-mini-info">
+            <div class="user-mini-name">Robert Morgan</div>
+            <div class="user-mini-role">Parent Account</div>
+          </div>
+          <button class="user-mini-logout" onclick="App.logoutUser()"><i class="fa-solid fa-right-from-bracket"></i></button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- MAIN APP CONTENT -->
+    <div class="app-main">
+      <header class="app-topbar">
+        <div class="topbar-left">
+          <button class="sidebar-toggle-btn"><i class="fa-solid fa-bars"></i></button>
+          <div class="topbar-search-box">
+            <i class="fa-solid fa-magnifying-glass"></i>
+            <input type="text" class="topbar-search-input" placeholder="Search quiz reports...">
+          </div>
+        </div>
+        <div class="topbar-right">
+          <div class="user-profile-chip">
+            <img src="../assets/images/avatar-parent.svg" alt="Parent">
+            <div class="user-profile-chip-info">
+              <span class="user-profile-chip-name">Robert Morgan</span>
+              <span class="user-profile-chip-sub">PARENT • Monitoring Alex</span>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <main class="app-content">
+        <!-- Breadcrumb -->
+        <ul class="breadcrumb-custom">
+          <li><a href="dashboard.html">Parent Portal</a></li>
+          <li class="separator"><i class="fa-solid fa-chevron-right"></i></li>
+          <li>Quiz Performance</li>
+        </ul>
+
+        <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
+          <div>
+            <h2 class="fw-bold text-dark mb-1">Alex's Quiz Assessment History</h2>
+            <p class="text-muted small mb-0">Detailed results and diagnostic feedback on completed chapter quizzes.</p>
+          </div>
+          <button class="btn btn-purple btn-sm" onclick="showToast('Export', 'Downloaded Alex\'s Performance Report (PDF)', 'success')">
+            <i class="fa-solid fa-file-pdf me-1"></i> Export Report
+          </button>
+        </div>
+
+        <!-- Diagnostic Summary Cards -->
+        <div class="row g-3 mb-4">
+          <div class="col-md-4">
+            <div class="card p-3 border rounded-4 bg-white shadow-sm">
+              <div class="text-success fw-bold small mb-1"><i class="fa-solid fa-circle-check me-1"></i> Strengths</div>
+              <h5 class="fw-bold mb-1">Optics & Geometry</h5>
+              <p class="text-muted small mb-0">Scored 100% on light reflection and algebraic linear formulas.</p>
+            </div>
+          </div>
+          <div class="col-md-4">
+            <div class="card p-3 border rounded-4 bg-white shadow-sm">
+              <div class="text-warning fw-bold small mb-1"><i class="fa-solid fa-triangle-exclamation me-1"></i> Focus Areas</div>
+              <h5 class="fw-bold mb-1">Word Problems</h5>
+              <p class="text-muted small mb-0">Multi-step word problems require extra practice on variables grouping.</p>
+            </div>
+          </div>
+          <div class="col-md-4">
+            <div class="card p-3 border rounded-4 bg-white shadow-sm">
+              <div class="text-primary fw-bold small mb-1"><i class="fa-solid fa-bolt me-1"></i> Speed Rating</div>
+              <h5 class="fw-bold mb-1">Fast Responder</h5>
+              <p class="text-muted small mb-0">Completes quizzes 30% faster than class average with 95% accuracy.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Full Table -->
+        <div class="card-custom">
+          <div class="table-responsive">
+            <table class="table-custom">
+              <thead>
+                <tr>
+                  <th>Assessment Title</th>
+                  <th>Date Taken</th>
+                  <th>Score</th>
+                  <th>Status</th>
+                  <th>XP Earned</th>
+                  <th>Diagnostic</th>
+                </tr>
+              </thead>
+              <tbody id="parentQuizTableBody">
+                <!-- Dynamically populated -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- Scripts -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="../assets/js/data.js"></script>
+  <script src="../assets/js/storage.js"></script>
+  <script src="../assets/js/auth.js"></script>
+  <script src="../assets/js/app.js"></script>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', async () => {
+      AuthService.requireAuth(['parent']);
+      await StorageService.syncLinkedChild(); renderParentQuizHistory();
+    });
+
+    function renderParentQuizHistory() {
+      const parent = StorageService.getCurrentUser();
+      const student = StorageService.getUserByUsername(parent.linkedStudentUsername || 'alex') || StorageService.getUsers().find(u => u.role === 'student');
+      const tbody = document.getElementById('parentQuizTableBody');
+
+      const history = (student && student.quizHistory) ? student.quizHistory : [];
+      if (history.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="6" class="text-center py-4 text-muted">No completed quizzes yet.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = history.map(h => `
+        <tr>
+          <td><strong class="text-dark">${h.title}</strong></td>
+          <td class="text-muted">${h.date}</td>
+          <td><span class="fw-bold ${h.score >= 70 ? 'text-success' : 'text-danger'}">${h.score}%</span> (${h.rawScore || 0}/${h.totalQuestions || 0})</td>
+          <td>
+            <span class="badge ${h.score >= 70 ? 'bg-success-subtle text-success' : 'bg-danger-subtle text-danger'} rounded-pill px-3 py-1">
+              ${h.score >= 70 ? 'Mastered' : 'Needs Practice'}
+            </span>
+          </td>
+          <td><span class="text-warning fw-bold">+${h.xpEarned || 0} XP</span></td>
+          <td class="small text-muted">${h.score >= 90 ? 'Demonstrated exceptional understanding' : 'Good attempt; recommended one revision'}</td>
+        </tr>
+      `).join('');
+    }
+  </script>
+</body>
+</html>

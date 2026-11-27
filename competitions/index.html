@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Inter-School Competitions – LeFun</title>
+  
+  <!-- Bootstrap 5 CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <!-- Font Awesome 6 Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <!-- Core Design System -->
+  <link rel="stylesheet" href="../assets/css/main.css">
+  <link rel="stylesheet" href="../assets/css/dashboard.css">
+</head>
+<body>
+
+  <div id="toast-container"></div>
+
+  <div class="app-layout">
+    <!-- SIDEBAR -->
+    <aside class="app-sidebar">
+      <div class="sidebar-header">
+        <a href="../student/dashboard.html" class="sidebar-brand">
+          <img src="../assets/images/logo-white.svg" alt="LeFun Logo">
+        </a>
+        <button class="sidebar-close-btn"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+
+      <div class="sidebar-menu-wrapper">
+        <div class="sidebar-section-title">Main Menu</div>
+        <ul class="sidebar-nav">
+          <li class="sidebar-nav-item"><a href="../student/dashboard.html" class="nav-link"><i class="fa-solid fa-house"></i><span>Dashboard</span></a></li>
+          <li class="sidebar-nav-item"><a href="../student/my-learning.html" class="nav-link"><i class="fa-solid fa-book-open"></i><span>My Learning</span></a></li>
+          <li class="sidebar-nav-item"><a href="../student/quizzes.html" class="nav-link"><i class="fa-solid fa-circle-question"></i><span>Quizzes</span></a></li>
+          <li class="sidebar-nav-item"><a href="../student/achievements.html" class="nav-link"><i class="fa-solid fa-award"></i><span>Achievements</span></a></li>
+          <li class="sidebar-nav-item"><a href="../student/leaderboard.html" class="nav-link"><i class="fa-solid fa-trophy"></i><span>Leaderboard</span></a></li>
+          <li class="sidebar-nav-item"><a href="index.html" class="nav-link active"><i class="fa-solid fa-flag-checkered"></i><span>Competitions</span></a></li>
+        </ul>
+        <div class="sidebar-section-title">Navigation</div>
+        <ul class="sidebar-nav">
+          <li class="sidebar-nav-item"><a href="leaderboard.html" class="nav-link"><i class="fa-solid fa-medal"></i><span>Olympiad Rankings</span></a></li>
+          <li class="sidebar-nav-item"><a href="../index.html" class="nav-link"><i class="fa-solid fa-globe"></i><span>Public Site</span></a></li>
+        </ul>
+      </div>
+
+      <div class="sidebar-footer">
+        <div class="user-mini-card">
+          <img src="../assets/images/avatar-student.svg" alt="Avatar" class="user-mini-avatar">
+          <div class="user-mini-info">
+            <div class="user-mini-name">Alex Morgan</div>
+            <div class="user-mini-role">Student • Class 8</div>
+          </div>
+          <button class="user-mini-logout" onclick="App.logoutUser()"><i class="fa-solid fa-right-from-bracket"></i></button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <div class="app-main">
+      <header class="app-topbar">
+        <div class="topbar-left">
+          <button class="sidebar-toggle-btn"><i class="fa-solid fa-bars"></i></button>
+          <div class="topbar-search-box">
+            <i class="fa-solid fa-magnifying-glass"></i>
+            <input type="text" class="topbar-search-input" placeholder="Search Olympiad tournaments...">
+          </div>
+        </div>
+        <div class="topbar-right">
+          <a href="leaderboard.html" class="btn btn-outline-purple btn-sm">
+            <i class="fa-solid fa-trophy me-1"></i> Olympiad Leaderboard
+          </a>
+          <div class="user-profile-chip">
+            <img src="../assets/images/avatar-student.svg" alt="User">
+            <div class="user-profile-chip-info">
+              <span class="user-profile-chip-name">Alex Morgan</span>
+              <span class="user-profile-chip-sub">STUDENT • Class 8</span>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <main class="app-content">
+        <!-- Breadcrumb -->
+        <ul class="breadcrumb-custom">
+          <li><a href="../student/dashboard.html">Dashboard</a></li>
+          <li class="separator"><i class="fa-solid fa-chevron-right"></i></li>
+          <li>Inter-School Competitions</li>
+        </ul>
+
+        <!-- Hero Header -->
+        <div class="welcome-hero-banner mb-4">
+          <div class="welcome-hero-content">
+            <span class="welcome-hero-tag"><i class="fa-solid fa-award text-warning me-1"></i> Monthly National Tournaments</span>
+            <h1 class="welcome-hero-title mb-2">Inter-School Olympiad Arena</h1>
+            <p class="welcome-hero-text mb-3">
+              Represent Green Valley Public School, compete with schools across India, earn scholarship prizes and bring glory to your institution!
+            </p>
+            <div class="welcome-hero-actions">
+              <a href="#activeComps" class="btn btn-white">
+                <i class="fa-solid fa-fire text-danger"></i> Explore Tournaments
+              </a>
+              <a href="leaderboard.html" class="btn btn-outline-light">
+                <i class="fa-solid fa-trophy"></i> School Leaderboard
+              </a>
+            </div>
+          </div>
+          <div class="welcome-hero-art d-none d-lg-flex">
+            <i class="fa-solid fa-trophy text-warning" style="font-size: 5.5rem;"></i>
+          </div>
+        </div>
+
+        <!-- Filter Tabs -->
+        <div class="nav-pills-auth mb-4" id="compTabs">
+          <button class="nav-link active" onclick="filterComps('all', this)"><i class="fa-solid fa-layer-group me-1"></i> All Tournaments</button>
+          <button class="nav-link" onclick="filterComps('Active', this)"><i class="fa-solid fa-bolt me-1"></i> Live & Active</button>
+          <button class="nav-link" onclick="filterComps('Upcoming', this)"><i class="fa-solid fa-calendar me-1"></i> Upcoming</button>
+          <button class="nav-link" onclick="filterComps('Completed', this)"><i class="fa-solid fa-flag-checkered me-1"></i> Past Results</button>
+        </div>
+
+        <!-- Competitions Grid -->
+        <div class="row g-4 mb-4" id="competitionsGrid">
+          <!-- Dynamically populated -->
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- Scripts -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="../assets/js/data.js"></script>
+  <script src="../assets/js/storage.js"></script>
+  <script src="../assets/js/auth.js"></script>
+  <script src="../assets/js/app.js"></script>
+
+  <script>
+    let activeFilter = 'all';
+
+    document.addEventListener('DOMContentLoaded', () => {
+      renderCompetitions();
+    });
+
+    function filterComps(status, btn) {
+      activeFilter = status;
+      document.querySelectorAll('#compTabs .nav-link').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      renderCompetitions();
+    }
+
+    function renderCompetitions() {
+      const all = StorageService.getCompetitions();
+      const container = document.getElementById('competitionsGrid');
+
+      let list = all;
+      if (activeFilter !== 'all') {
+        list = all.filter(c => c.status === activeFilter);
+      }
+
+      const statusStyles = {
+        'Active': 'bg-success text-white',
+        'Upcoming': 'bg-primary text-white',
+        'Completed': 'bg-secondary text-white'
+      };
+
+      container.innerHTML = list.map(c => `
+        <div class="col-lg-4 col-md-6">
+          <div class="card p-3 border rounded-4 h-100 shadow-sm d-flex flex-column justify-content-between">
+            <div>
+              <div class="d-flex align-items-center justify-content-between mb-2">
+                <span class="badge ${statusStyles[c.status] || 'bg-secondary'} rounded-pill px-3 py-1">
+                  ${c.status}
+                </span>
+                <span class="small text-muted"><i class="fa-solid fa-school me-1"></i> ${c.registeredSchools || 30} Schools</span>
+              </div>
+              <h5 class="fw-bold text-dark mb-2">${c.title}</h5>
+              <p class="text-muted small mb-3">${c.description}</p>
+              
+              <div class="p-2 bg-light rounded-3 mb-3 small">
+                <div><i class="fa-solid fa-gift text-warning me-1"></i> <strong>Prizes:</strong> ${c.totalPrizes}</div>
+                <div><i class="fa-solid fa-book-bookmark text-primary me-1"></i> <strong>Syllabus:</strong> ${c.syllabus}</div>
+              </div>
+            </div>
+
+            <div>
+              <div class="d-flex gap-2">
+                <a href="details.html?id=${c.id}" class="btn btn-outline-purple w-50 btn-sm">
+                  Details
+                </a>
+                ${c.status === 'Active' ? `
+                  <a href="arena.html?id=${c.id}" class="btn btn-purple w-50 btn-sm">
+                    <i class="fa-solid fa-play"></i> Enter Arena
+                  </a>
+                ` : `
+                  <a href="details.html?id=${c.id}" class="btn btn-purple w-50 btn-sm">
+                    ${c.isRegistered ? 'Enrolled' : 'Register'}
+                  </a>
+                `}
+              </div>
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+  </script>
+</body>
+</html>

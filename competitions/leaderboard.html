@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Olympiad Rankings & Winners – LeFun</title>
+  
+  <!-- Bootstrap 5 CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <!-- Font Awesome 6 Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <!-- Core Design System -->
+  <link rel="stylesheet" href="../assets/css/main.css">
+  <link rel="stylesheet" href="../assets/css/dashboard.css">
+</head>
+<body>
+
+  <div id="toast-container"></div>
+
+  <div class="app-layout">
+    <!-- SIDEBAR -->
+    <aside class="app-sidebar">
+      <div class="sidebar-header">
+        <a href="../student/dashboard.html" class="sidebar-brand">
+          <img src="../assets/images/logo-white.svg" alt="LeFun Logo">
+        </a>
+        <button class="sidebar-close-btn"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+
+      <div class="sidebar-menu-wrapper">
+        <div class="sidebar-section-title">Main Menu</div>
+        <ul class="sidebar-nav">
+          <li class="sidebar-nav-item"><a href="../student/dashboard.html" class="nav-link"><i class="fa-solid fa-house"></i><span>Dashboard</span></a></li>
+          <li class="sidebar-nav-item"><a href="../student/my-learning.html" class="nav-link"><i class="fa-solid fa-book-open"></i><span>My Learning</span></a></li>
+          <li class="sidebar-nav-item"><a href="../student/quizzes.html" class="nav-link"><i class="fa-solid fa-circle-question"></i><span>Quizzes</span></a></li>
+          <li class="sidebar-nav-item"><a href="../student/achievements.html" class="nav-link"><i class="fa-solid fa-award"></i><span>Achievements</span></a></li>
+          <li class="sidebar-nav-item"><a href="../student/leaderboard.html" class="nav-link"><i class="fa-solid fa-trophy"></i><span>Leaderboard</span></a></li>
+          <li class="sidebar-nav-item"><a href="index.html" class="nav-link active"><i class="fa-solid fa-flag-checkered"></i><span>Competitions</span></a></li>
+        </ul>
+        <div class="sidebar-section-title">Navigation</div>
+        <ul class="sidebar-nav">
+          <li class="sidebar-nav-item"><a href="leaderboard.html" class="nav-link active"><i class="fa-solid fa-medal"></i><span>Olympiad Rankings</span></a></li>
+          <li class="sidebar-nav-item"><a href="../index.html" class="nav-link"><i class="fa-solid fa-globe"></i><span>Public Site</span></a></li>
+        </ul>
+      </div>
+
+      <div class="sidebar-footer">
+        <div class="user-mini-card">
+          <img src="../assets/images/avatar-student.svg" alt="Avatar" class="user-mini-avatar">
+          <div class="user-mini-info">
+            <div class="user-mini-name">Alex Morgan</div>
+            <div class="user-mini-role">Student • Class 8</div>
+          </div>
+          <button class="user-mini-logout" onclick="App.logoutUser()"><i class="fa-solid fa-right-from-bracket"></i></button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- MAIN APP CONTENT -->
+    <div class="app-main">
+      <header class="app-topbar">
+        <div class="topbar-left">
+          <button class="sidebar-toggle-btn"><i class="fa-solid fa-bars"></i></button>
+          <div class="topbar-search-box">
+            <i class="fa-solid fa-magnifying-glass"></i>
+            <input type="text" class="topbar-search-input" placeholder="Search winners & standings...">
+          </div>
+        </div>
+        <div class="topbar-right">
+          <div class="user-profile-chip">
+            <img src="../assets/images/avatar-student.svg" alt="User">
+            <div class="user-profile-chip-info">
+              <span class="user-profile-chip-name">Alex Morgan</span>
+              <span class="user-profile-chip-sub">STUDENT • Class 8</span>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <main class="app-content">
+        <!-- Breadcrumb -->
+        <ul class="breadcrumb-custom">
+          <li><a href="index.html">Competitions</a></li>
+          <li class="separator"><i class="fa-solid fa-chevron-right"></i></li>
+          <li>National Standings & Winners</li>
+        </ul>
+
+        <!-- Recent Completion Celebration Banner (shown if just completed) -->
+        <div id="compCelebrationBanner" class="welcome-hero-banner d-none mb-4" style="background: linear-gradient(135deg, #059669 0%, #064E3B 100%);">
+          <div class="welcome-hero-content">
+            <span class="badge bg-warning text-dark px-3 py-1 rounded-pill mb-2">Olympiad Finished</span>
+            <h2 class="text-white fw-bold mb-1" id="bannerCompTitle">Olympiad Assessment Completed!</h2>
+            <p class="text-light mb-0" id="bannerCompScore">You scored 80% (4/5) and secured Rank #5 nationally! +250 XP added to your profile.</p>
+          </div>
+          <div class="welcome-hero-art">
+            <i class="fa-solid fa-medal text-warning" style="font-size: 4rem;"></i>
+          </div>
+        </div>
+
+        <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
+          <div>
+            <h2 class="fw-bold text-dark mb-1">National Inter-School Olympiad Standings</h2>
+            <p class="text-muted small mb-0">Official verified rankings from the All-India Olympiad Committee.</p>
+          </div>
+        </div>
+
+        <!-- Leaderboard Tabs -->
+        <ul class="nav nav-pills-auth mb-4" role="tablist">
+          <li class="nav-item flex-1" style="flex:1;">
+            <button class="nav-link active w-100" data-bs-toggle="pill" data-bs-target="#olympiadStudentTab">
+              <i class="fa-solid fa-graduation-cap me-1"></i> Student Standings
+            </button>
+          </li>
+          <li class="nav-item flex-1" style="flex:1;">
+            <button class="nav-link w-100" data-bs-toggle="pill" data-bs-target="#olympiadSchoolTab">
+              <i class="fa-solid fa-school me-1"></i> School Standings
+            </button>
+          </li>
+        </ul>
+
+        <div class="tab-content">
+          <!-- Student Standings Tab -->
+          <div class="tab-pane fade show active" id="olympiadStudentTab">
+            <div class="card-custom">
+              <div class="table-responsive">
+                <table class="table-custom">
+                  <thead>
+                    <tr>
+                      <th style="width: 80px;">Rank</th>
+                      <th>Student Contestant</th>
+                      <th>School & City</th>
+                      <th>Score</th>
+                      <th>Prize / Honor</th>
+                      <th class="text-end">Tournament XP</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr class="table-warning">
+                      <td><img src="../assets/images/medal-gold.svg" alt="Gold" width="28"></td>
+                      <td><strong>Diya Sharma</strong></td>
+                      <td>Delhi Public School, R.K. Puram</td>
+                      <td>100% (5/5)</td>
+                      <td><span class="badge bg-warning text-dark"><i class="fa-solid fa-trophy me-1"></i> 1st Prize ₹15,000</span></td>
+                      <td class="text-end fw-bold text-primary">+500 XP</td>
+                    </tr>
+                    <tr class="table-secondary">
+                      <td><img src="../assets/images/medal-silver.svg" alt="Silver" width="28"></td>
+                      <td><strong>Aarav Patel</strong></td>
+                      <td>National Public School, Indiranagar</td>
+                      <td>100% (5/5)</td>
+                      <td><span class="badge bg-secondary text-white"><i class="fa-solid fa-medal me-1"></i> 2nd Prize ₹10,000</span></td>
+                      <td class="text-end fw-bold text-primary">+400 XP</td>
+                    </tr>
+                    <tr style="background:#FFF8F0;">
+                      <td><img src="../assets/images/medal-bronze.svg" alt="Bronze" width="28"></td>
+                      <td><strong>Sneha Reddy</strong></td>
+                      <td>Bharatiya Vidya Bhavan</td>
+                      <td>100% (5/5)</td>
+                      <td><span class="badge bg-warning-subtle text-dark"><i class="fa-solid fa-medal me-1"></i> 3rd Prize ₹5,000</span></td>
+                      <td class="text-end fw-bold text-primary">+350 XP</td>
+                    </tr>
+                    <tr class="table-primary">
+                      <td><span class="fw-bold">#5</span></td>
+                      <td>
+                        <strong>Alex Morgan</strong> 
+                        <span class="badge bg-purple text-primary ms-1" style="background:#EDE4FF; font-size:0.65rem;">You</span>
+                      </td>
+                      <td>Green Valley Public School, Coimbatore</td>
+                      <td>80% (4/5)</td>
+                      <td><span class="badge bg-success-subtle text-success">Merit Certificate</span></td>
+                      <td class="text-end fw-bold text-primary">+250 XP</td>
+                    </tr>
+                    <tr>
+                      <td><span class="fw-bold">#6</span></td>
+                      <td><strong>Kavya Menon</strong></td>
+                      <td>St. Xavier's Collegiate School</td>
+                      <td>80% (4/5)</td>
+                      <td><span class="badge bg-light text-dark border">Honorable Mention</span></td>
+                      <td class="text-end fw-bold text-primary">+200 XP</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <!-- School Standings Tab -->
+          <div class="tab-pane fade" id="olympiadSchoolTab">
+            <div class="card-custom">
+              <div class="table-responsive">
+                <table class="table-custom">
+                  <thead>
+                    <tr>
+                      <th style="width: 80px;">Rank</th>
+                      <th>School Name</th>
+                      <th>City</th>
+                      <th>Participating Students</th>
+                      <th>Gold Medals</th>
+                      <th class="text-end">Aggregate Olympiad Points</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr class="table-warning">
+                      <td><img src="../assets/images/medal-gold.svg" alt="Gold" width="26"></td>
+                      <td><strong>Delhi Public School, R.K. Puram</strong></td>
+                      <td>New Delhi</td>
+                      <td>142 Students</td>
+                      <td><span class="badge bg-warning text-dark">4 Golds</span></td>
+                      <td class="text-end fw-bold text-primary">38,400 pts</td>
+                    </tr>
+                    <tr class="table-secondary">
+                      <td><img src="../assets/images/medal-silver.svg" alt="Silver" width="26"></td>
+                      <td><strong>National Public School, Indiranagar</strong></td>
+                      <td>Bengaluru</td>
+                      <td>128 Students</td>
+                      <td><span class="badge bg-secondary text-white">3 Golds</span></td>
+                      <td class="text-end fw-bold text-primary">34,120 pts</td>
+                    </tr>
+                    <tr class="table-primary">
+                      <td><img src="../assets/images/medal-bronze.svg" alt="Bronze" width="26"></td>
+                      <td>
+                        <strong>Green Valley Public School</strong>
+                        <span class="badge bg-purple text-primary ms-1" style="background:#EDE4FF; font-size:0.65rem;">Your School</span>
+                      </td>
+                      <td>Coimbatore</td>
+                      <td>110 Students</td>
+                      <td><span class="badge bg-warning-subtle text-dark">2 Golds</span></td>
+                      <td class="text-end fw-bold text-primary">29,850 pts</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- Scripts -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="../assets/js/data.js"></script>
+  <script src="../assets/js/storage.js"></script>
+  <script src="../assets/js/auth.js"></script>
+  <script src="../assets/js/app.js"></script>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const raw = sessionStorage.getItem('lefun_comp_results');
+      if (raw) {
+        const res = JSON.parse(raw);
+        const banner = document.getElementById('compCelebrationBanner');
+        banner.classList.remove('d-none');
+        document.getElementById('bannerCompTitle').textContent = `${res.compTitle} Completed!`;
+        document.getElementById('bannerCompScore').textContent = `You scored ${res.scorePercentage}% (${res.correctCount}/${res.totalQuestions}) and secured Rank #${res.rankAwarded} nationally! +${res.xpEarned} XP added to your profile.`;
+      }
+    });
+  </script>
+</body>
+</html>

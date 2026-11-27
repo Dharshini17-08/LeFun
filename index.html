@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LeFun – Learning Platform for School Students</title>
+  <meta name="description" content="LeFun: Learn • Play • Earn • Improve. Interactive educational platform with gamified learning, quizzes, and inter-school competitions.">
+  
+  <!-- Bootstrap 5 CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <!-- Font Awesome 6 Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <!-- Core Design System -->
+  <link rel="stylesheet" href="assets/css/main.css">
+  
+  <style>
+    .landing-nav {
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--color-border);
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      padding: 0.85rem 0;
+    }
+    .hero-section {
+      padding: 5rem 0 4rem;
+      background: radial-gradient(circle at 80% 20%, #EDE4FF 0%, #F8F5FF 65%);
+      position: relative;
+      overflow: hidden;
+    }
+    .hero-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      background: var(--color-light-purple);
+      color: var(--color-primary-purple);
+      font-weight: 700;
+      font-size: 0.85rem;
+      padding: 0.4rem 1rem;
+      border-radius: var(--radius-pill);
+      margin-bottom: 1.25rem;
+    }
+    .hero-title {
+      font-size: 3.2rem;
+      font-weight: 800;
+      line-height: 1.2;
+      color: var(--color-deep-purple);
+      margin-bottom: 1.25rem;
+      letter-spacing: -1px;
+    }
+    .hero-title span {
+      color: var(--color-primary-purple);
+      position: relative;
+    }
+    .hero-desc {
+      font-size: 1.15rem;
+      color: var(--color-text-muted);
+      margin-bottom: 2rem;
+      line-height: 1.7;
+    }
+    .feature-card {
+      background: #FFFFFF;
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-lg);
+      padding: 2rem 1.75rem;
+      transition: var(--transition);
+      height: 100%;
+    }
+    .feature-card:hover {
+      transform: translateY(-6px);
+      box-shadow: var(--shadow-lg);
+      border-color: #D3C3F5;
+    }
+    .feature-icon-wrap {
+      width: 58px;
+      height: 58px;
+      border-radius: var(--radius-md);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.6rem;
+      margin-bottom: 1.25rem;
+    }
+    .portal-preview-card {
+      background: #FFFFFF;
+      border-radius: var(--radius-xl);
+      border: 1px solid var(--color-border);
+      box-shadow: var(--shadow-lg);
+      padding: 2.5rem;
+      transition: var(--transition);
+    }
+    .cta-banner {
+      background: linear-gradient(135deg, #7135E8 0%, #321477 100%);
+      border-radius: var(--radius-xl);
+      padding: 4rem 3rem;
+      color: #FFFFFF;
+      text-align: center;
+      margin: 4rem 0;
+      box-shadow: 0 16px 36px rgba(113, 53, 232, 0.28);
+    }
+    .footer-landing {
+      background: #170A36;
+      color: #EDE4FF;
+      padding: 4rem 0 2rem;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Navigation -->
+  <nav class="landing-nav">
+    <div class="container d-flex align-items-center justify-content-between">
+      <a href="index.html" class="d-flex align-items-center gap-2 text-decoration-none">
+        <img src="assets/images/logo.svg" alt="LeFun Logo" height="42">
+      </a>
+      
+      <div class="d-none d-md-flex align-items-center gap-4">
+        <a href="#features" class="fw-semibold text-secondary text-decoration-none">Features</a>
+        <a href="#portals" class="fw-semibold text-secondary text-decoration-none">Four Portals</a>
+        <a href="#syllabus" class="fw-semibold text-secondary text-decoration-none">Curriculum</a>
+        <a href="#competitions" class="fw-semibold text-secondary text-decoration-none">Inter-School Competitions</a>
+      </div>
+
+      <div class="d-flex align-items-center gap-2">
+        <a href="login.html" class="btn btn-outline-purple">Log In</a>
+        <a href="register.html" class="btn btn-purple">Get Started Free</a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Hero Section -->
+  <section class="hero-section">
+    <div class="container">
+      <div class="row align-items-center g-5">
+        <div class="col-lg-6">
+          <div class="hero-tag">
+            <i class="fa-solid fa-sparkles text-warning"></i>
+            <span>Learn • Play • Earn • Improve</span>
+          </div>
+          <h1 class="hero-title">
+            Where School Syllabus Meets <span>Gamified Joy</span>
+          </h1>
+          <p class="hero-desc">
+            LeFun empowers students in Classes 5–9 with interactive video lessons, chapter quizzes, XP rewards, learning streaks, and national inter-school competitions.
+          </p>
+          <div class="d-flex flex-wrap gap-3">
+            <a href="login.html?role=student" class="btn btn-purple btn-lg px-4">
+              <i class="fa-solid fa-graduation-cap"></i> Student Portal Demo
+            </a>
+            <a href="register.html" class="btn btn-outline-purple btn-lg px-4">
+              <i class="fa-solid fa-user-plus"></i> Join Your School
+            </a>
+          </div>
+          <div class="mt-4 pt-3 d-flex align-items-center gap-4 text-muted small">
+            <div><i class="fa-solid fa-check-circle text-success me-1"></i> 100% Free Demo</div>
+            <div><i class="fa-solid fa-check-circle text-success me-1"></i> No Backend Required</div>
+            <div><i class="fa-solid fa-check-circle text-success me-1"></i> LocalStorage Persistent</div>
+          </div>
+        </div>
+
+        <div class="col-lg-6">
+          <div class="portal-preview-card position-relative">
+            <div class="d-flex align-items-center justify-content-between mb-3 pb-2 border-bottom">
+              <div class="d-flex align-items-center gap-2">
+                <span class="badge bg-purple text-primary px-3 py-2 rounded-pill fw-bold" style="background:#EDE4FF; color:#7135E8;">
+                  <i class="fa-solid fa-star text-warning me-1"></i> Student Preview
+                </span>
+                <span class="small text-muted">Alex Morgan • Class 8</span>
+              </div>
+              <span class="badge bg-success-subtle text-success px-3 py-1 rounded-pill">5-Day Streak 🔥</span>
+            </div>
+            
+            <div class="card p-3 border-0 rounded-4 mb-3" style="background: linear-gradient(135deg, #7135E8, #321477); color: #fff;">
+              <h5 class="fw-bold mb-1">Linear Equations in Two Variables</h5>
+              <p class="small text-light mb-2">Mathematics • Chapter 1 • 68% Completed</p>
+              <div class="progress" style="height: 6px;">
+                <div class="progress-bar bg-warning" style="width: 68%"></div>
+              </div>
+            </div>
+
+            <div class="row g-2 text-center">
+              <div class="col-4">
+                <div class="p-2 border rounded-3 bg-light">
+                  <div class="h5 fw-bold text-dark mb-0">1,250</div>
+                  <div class="small text-muted" style="font-size: 0.72rem;">Total XP</div>
+                </div>
+              </div>
+              <div class="col-4">
+                <div class="p-2 border rounded-3 bg-light">
+                  <div class="h5 fw-bold text-dark mb-0">8</div>
+                  <div class="small text-muted" style="font-size: 0.72rem;">Badges</div>
+                </div>
+              </div>
+              <div class="col-4">
+                <div class="p-2 border rounded-3 bg-light">
+                  <div class="h5 fw-bold text-primary mb-0">#12</div>
+                  <div class="small text-muted" style="font-size: 0.72rem;">School Rank</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="mt-3 text-center">
+              <a href="login.html" class="btn btn-sm btn-subtle-purple w-100 py-2">
+                Launch Live Dashboard <i class="fa-solid fa-arrow-right ms-1"></i>
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Features Grid -->
+  <section id="features" class="py-5">
+    <div class="container py-4">
+      <div class="text-center max-w-700 mx-auto mb-5">
+        <span class="badge-custom badge-purple mb-2">Designed For Excellence</span>
+        <h2 class="fw-bold display-6">Everything A School Student Needs to Excel</h2>
+        <p class="text-muted">Built strictly adhering to the LeFun design requirements, offering complete student motivation loops.</p>
+      </div>
+
+      <div class="row g-4">
+        <div class="col-md-4">
+          <div class="feature-card">
+            <div class="feature-icon-wrap" style="background: #EDE4FF; color: #7135E8;">
+              <i class="fa-solid fa-gamepad"></i>
+            </div>
+            <h4 class="fw-bold mb-2">Gamified Learning</h4>
+            <p class="text-muted small">Earn XP points, unlock milestone badges, maintain daily study streaks, and rank on class and school leaderboards.</p>
+          </div>
+        </div>
+        <div class="col-md-4">
+          <div class="feature-card">
+            <div class="feature-icon-wrap" style="background: #ECFDF5; color: #059669;">
+              <i class="fa-solid fa-list-check"></i>
+            </div>
+            <h4 class="fw-bold mb-2">Interactive Quizzes</h4>
+            <p class="text-muted small">Timed multiple-choice assessments with instant feedback, question palette navigation, score calculation, and review screens.</p>
+          </div>
+        </div>
+        <div class="col-md-4">
+          <div class="feature-card">
+            <div class="feature-icon-wrap" style="background: #FEF3C7; color: #D97706;">
+              <i class="fa-solid fa-trophy"></i>
+            </div>
+            <h4 class="fw-bold mb-2">Inter-School Arena</h4>
+            <p class="text-muted small">Monthly competitions where students represent their schools, compete in timed Olympiad tests, and win prizes & certificates.</p>
+          </div>
+        </div>
+        <div class="col-md-4">
+          <div class="feature-card">
+            <div class="feature-icon-wrap" style="background: #EFF6FF; color: #2563EB;">
+              <i class="fa-solid fa-user-group"></i>
+            </div>
+            <h4 class="fw-bold mb-2">Parental Insights</h4>
+            <p class="text-muted small">Parents can monitor study hours, chapter completion rates, quiz score trends, and areas requiring attention with intuitive charts.</p>
+          </div>
+        </div>
+        <div class="col-md-4">
+          <div class="feature-card">
+            <div class="feature-icon-wrap" style="background: #FDF4FF; color: #9333EA;">
+              <i class="fa-solid fa-cloud-arrow-up"></i>
+            </div>
+            <h4 class="fw-bold mb-2">Contributor Hub</h4>
+            <p class="text-muted small">Educators upload video lessons and PDFs mapped to specific syllabus chapters, with transparent admin review and status tracking.</p>
+          </div>
+        </div>
+        <div class="col-md-4">
+          <div class="feature-card">
+            <div class="feature-icon-wrap" style="background: #FEE2E2; color: #DC2626;">
+              <i class="fa-solid fa-shield-halved"></i>
+            </div>
+            <h4 class="fw-bold mb-2">Admin Command Center</h4>
+            <p class="text-muted small">Comprehensive CRUD control over users, syllabus subjects, chapters, quizzes, competitions, audit logs, and analytics.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Four Portals Section -->
+  <section id="portals" class="py-5 bg-white">
+    <div class="container py-4">
+      <div class="text-center mb-5">
+        <span class="badge-custom badge-purple mb-2">Role-Based Experience</span>
+        <h2 class="fw-bold display-6">Dedicated Portals For Every Stakeholder</h2>
+        <p class="text-muted">Click any portal below to explore its live interactive interface.</p>
+      </div>
+
+      <div class="row g-4">
+        <!-- Student -->
+        <div class="col-md-6 col-lg-3">
+          <div class="card p-4 border rounded-4 text-center h-100 shadow-sm">
+            <div class="mx-auto mb-3" style="width: 70px; height: 70px;">
+              <img src="assets/images/avatar-student.svg" alt="Student" class="w-100 h-100">
+            </div>
+            <h5 class="fw-bold">Student Portal</h5>
+            <p class="text-muted small mb-3">Watch lessons, answer quizzes, earn XP, maintain streaks, and climb the leaderboard.</p>
+            <a href="login.html?role=student" class="btn btn-sm btn-purple mt-auto">Enter as Student</a>
+          </div>
+        </div>
+
+        <!-- Parent -->
+        <div class="col-md-6 col-lg-3">
+          <div class="card p-4 border rounded-4 text-center h-100 shadow-sm">
+            <div class="mx-auto mb-3" style="width: 70px; height: 70px;">
+              <img src="assets/images/avatar-parent.svg" alt="Parent" class="w-100 h-100">
+            </div>
+            <h5 class="fw-bold">Parent Portal</h5>
+            <p class="text-muted small mb-3">Track child's daily study hours, quiz mastery, achievements, and competition rankings.</p>
+            <a href="login.html?role=parent" class="btn btn-sm btn-outline-purple mt-auto">Enter as Parent</a>
+          </div>
+        </div>
+
+        <!-- Contributor -->
+        <div class="col-md-6 col-lg-3">
+          <div class="card p-4 border rounded-4 text-center h-100 shadow-sm">
+            <div class="mx-auto mb-3" style="width: 70px; height: 70px;">
+              <img src="assets/images/avatar-contributor.svg" alt="Contributor" class="w-100 h-100">
+            </div>
+            <h5 class="fw-bold">Contributor Portal</h5>
+            <p class="text-muted small mb-3">Upload educational video lessons, worksheets, and track admin review statuses.</p>
+            <a href="login.html?role=contributor" class="btn btn-sm btn-outline-purple mt-auto">Enter as Contributor</a>
+          </div>
+        </div>
+
+        <!-- Admin -->
+        <div class="col-md-6 col-lg-3">
+          <div class="card p-4 border rounded-4 text-center h-100 shadow-sm">
+            <div class="mx-auto mb-3" style="width: 70px; height: 70px;">
+              <img src="assets/images/avatar-admin.svg" alt="Admin" class="w-100 h-100">
+            </div>
+            <h5 class="fw-bold">Admin Portal</h5>
+            <p class="text-muted small mb-3">Manage syllabus, approve content, oversee competitions, analyze reports and audit logs.</p>
+            <a href="login.html?role=admin" class="btn btn-sm btn-purple mt-auto">Enter as Admin</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA Banner -->
+  <section class="container">
+    <div class="cta-banner">
+      <h2 class="display-5 fw-bold text-white mb-3">Ready to Experience Joyful Learning?</h2>
+      <p class="lead text-light mb-4">Start exploring the LeFun platform today. Completely runnable on Live Server.</p>
+      <div class="d-flex justify-content-center gap-3">
+        <a href="login.html" class="btn btn-white btn-lg px-4">Open Login Demo</a>
+        <a href="register.html" class="btn btn-outline-light btn-lg px-4">Create Account</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="footer-landing">
+    <div class="container text-center">
+      <img src="assets/images/logo-white.svg" alt="LeFun" height="38" class="mb-3">
+      <p class="small text-light mb-1">LeFun – Learning Platform for School Students</p>
+      <p class="text-muted small mb-3">Tagline: Learn • Play • Earn • Improve</p>
+      <div class="border-top border-secondary pt-3 mt-3 text-muted small">
+        Designed for Web Application Development Project Demonstration • Built with HTML5, CSS3, JavaScript, Bootstrap 5, Chart.js, Font Awesome.
+      </div>
+    </div>
+  </footer>
+
+  <!-- Scripts -->
+  <script src="assets/js/data.js"></script>
+  <script src="assets/js/storage.js"></script>
+  <script src="assets/js/app.js"></script>
+</body>
+</html>

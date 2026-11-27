@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Quiz Results – LeFun</title>
+  
+  <!-- Bootstrap 5 CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <!-- Font Awesome 6 Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <!-- Core Design System -->
+  <link rel="stylesheet" href="../assets/css/main.css">
+  <link rel="stylesheet" href="../assets/css/quiz.css">
+</head>
+<body style="background-color: #F8F5FF; min-height: 100vh; padding: 2.5rem 1rem;">
+
+  <div id="toast-container"></div>
+
+  <div class="container" style="max-width: 860px;">
+    <!-- Top Action -->
+    <div class="d-flex align-items-center justify-content-between mb-4">
+      <a href="quizzes.html" class="text-secondary fw-semibold text-decoration-none small">
+        <i class="fa-solid fa-arrow-left me-1"></i> Back to Quizzes
+      </a>
+      <a href="dashboard.html" class="btn btn-outline-purple btn-sm">
+        <i class="fa-solid fa-house me-1"></i> Dashboard
+      </a>
+    </div>
+
+    <!-- Results Hero Card -->
+    <div class="quiz-result-hero mb-4">
+      <div class="quiz-result-icon" id="resultIcon">
+        <i class="fa-solid fa-trophy text-warning"></i>
+      </div>
+      <h1 class="quiz-result-title" id="resultTitle">Outstanding Performance!</h1>
+      <p class="text-muted" id="resultSubtitle">You showed great conceptual clarity in this assessment.</p>
+
+      <!-- Score Metrics -->
+      <div class="quiz-result-score-box">
+        <div class="quiz-metric-item">
+          <div class="quiz-metric-val text-primary" id="metricScore">100%</div>
+          <div class="quiz-metric-label">Accuracy Score</div>
+        </div>
+        <div class="quiz-metric-item">
+          <div class="quiz-metric-val text-dark" id="metricRaw">4 / 4</div>
+          <div class="quiz-metric-label">Questions Correct</div>
+        </div>
+        <div class="quiz-metric-item">
+          <div class="quiz-metric-val text-warning" id="metricXP">+100 XP</div>
+          <div class="quiz-metric-label">XP Points Earned</div>
+        </div>
+      </div>
+
+      <!-- Duplicate XP notice if already earned -->
+      <div id="duplicateXpNotice" class="alert alert-info d-none small mx-auto" style="max-width: 500px;">
+        <i class="fa-solid fa-circle-info me-1"></i> You previously completed this quiz. To encourage exploring new topics, XP was awarded during your first completion.
+      </div>
+
+      <!-- Action Buttons -->
+      <div class="d-flex justify-content-center gap-3 mt-4">
+        <a href="#" id="btnRetryQuiz" class="btn btn-outline-purple">
+          <i class="fa-solid fa-rotate-right me-1"></i> Retake Quiz
+        </a>
+        <a href="my-learning.html" class="btn btn-purple">
+          <i class="fa-solid fa-book-open me-1"></i> Next Lesson
+        </a>
+      </div>
+    </div>
+
+    <!-- Question-by-Question Review Section -->
+    <div class="card-custom">
+      <div class="d-flex align-items-center justify-content-between mb-4 pb-2 border-bottom">
+        <h4 class="fw-bold mb-0" style="font-size: 1.2rem;">
+          <i class="fa-solid fa-list-check text-primary me-2"></i> Question Review & Explanations
+        </h4>
+        <span class="badge-custom badge-purple" id="reviewCountBadge">4 Questions</span>
+      </div>
+
+      <div class="d-flex flex-column gap-4" id="reviewQuestionsContainer">
+        <!-- Dynamically populated -->
+      </div>
+    </div>
+  </div>
+
+  <!-- Scripts -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="../assets/js/data.js"></script>
+  <script src="../assets/js/storage.js"></script>
+  <script src="../assets/js/syllabus-patch.js"></script>
+  <script src="../assets/js/auth.js"></script>
+  <script src="../assets/js/app.js"></script>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      AuthService.requireAuth(['student']);
+      renderResults();
+    });
+
+    function renderResults() {
+      const rawData = sessionStorage.getItem('lefun_latest_quiz_results');
+      if (!rawData) {
+        showToast('No Results', 'No recent quiz attempt found. Redirecting...', 'info');
+        setTimeout(() => window.location.href = 'quizzes.html', 1000);
+        return;
+      }
+
+      const res = JSON.parse(rawData);
+
+      // Hero Elements
+      document.getElementById('metricScore').textContent = `${res.percentage}%`;
+      document.getElementById('metricRaw').textContent = `${res.score} / ${res.total}`;
+      document.getElementById('btnRetryQuiz').href = `quiz-play.html?id=${res.quizId}`;
+
+      const iconEl = document.getElementById('resultIcon');
+      const titleEl = document.getElementById('resultTitle');
+      const subEl = document.getElementById('resultSubtitle');
+      const xpValEl = document.getElementById('metricXP');
+      const dupAlert = document.getElementById('duplicateXpNotice');
+
+      if (res.passed) {
+        iconEl.innerHTML = `<i class="fa-solid fa-trophy text-warning"></i>`;
+        titleEl.textContent = res.percentage === 100 ? "Flawless Mastery!" : "Great Job!";
+        subEl.textContent = `You passed the ${res.quizTitle} assessment successfully!`;
+      } else {
+        iconEl.innerHTML = `<i class="fa-solid fa-book-open text-primary"></i>`;
+        titleEl.textContent = "Keep Practicing!";
+        subEl.textContent = `Review the concepts below and retake the quiz to improve your score.`;
+      }
+
+      // XP status
+      if (res.xpStatus && res.xpStatus.duplicate) {
+        xpValEl.textContent = "0 XP";
+        dupAlert.classList.remove('d-none');
+      } else if (res.passed) {
+        xpValEl.textContent = `+100 XP`;
+        showToast('XP Awarded', 'You earned +100 XP for passing this quiz!', 'success');
+      } else {
+        xpValEl.textContent = `0 XP`;
+      }
+
+      // Render Questions Review
+      const letters = ['A', 'B', 'C', 'D'];
+      const container = document.getElementById('reviewQuestionsContainer');
+      document.getElementById('reviewCountBadge').textContent = `${res.detailedQuestions.length} Questions Reviewed`;
+
+      container.innerHTML = res.detailedQuestions.map((q, qIdx) => {
+        return `
+          <div class="p-3 border rounded-3 bg-light">
+            <div class="d-flex align-items-center justify-content-between mb-2">
+              <span class="fw-bold small text-primary">Question ${qIdx + 1}</span>
+              <span class="badge ${q.isCorrect ? 'bg-success-subtle text-success' : 'bg-danger-subtle text-danger'} rounded-pill px-3 py-1">
+                ${q.isCorrect ? '✓ Correct (+25 pts)' : '✗ Incorrect'}
+              </span>
+            </div>
+
+            <h6 class="fw-bold text-dark mb-3">${q.questionText}</h6>
+
+            <div class="d-flex flex-column gap-2 mb-3">
+              ${q.options.map((opt, oIdx) => {
+                let statusClass = '';
+                let badgeLabel = '';
+
+                if (oIdx === q.correctAnswer) {
+                  statusClass = 'is-correct';
+                  badgeLabel = '<span class="badge bg-success ms-auto">Correct Answer</span>';
+                } else if (oIdx === q.userAnswer && !q.isCorrect) {
+                  statusClass = 'is-wrong';
+                  badgeLabel = '<span class="badge bg-danger ms-auto">Your Choice</span>';
+                }
+
+                return `
+                  <div class="quiz-option-item py-2 px-3 ${statusClass}" style="cursor: default; transform: none;">
+                    <div class="quiz-option-letter" style="width:28px; height:28px; font-size:0.8rem;">${letters[oIdx]}</div>
+                    <div class="quiz-option-text small">${opt}</div>
+                    ${badgeLabel}
+                  </div>
+                `;
+              }).join('')}
+            </div>
+
+            <!-- Explanation box -->
+            <div class="p-2 px-3 bg-white border rounded-3 small">
+              <strong class="text-primary"><i class="fa-solid fa-lightbulb text-warning me-1"></i> Explanation:</strong>
+              <span class="text-muted ms-1">${q.explanation || 'Refer to the textbook syllabus chapter for comprehensive theory.'}</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+  </script>
+
+  <div id="detailedExplanationReview" class="container my-4">
+    <div class="card border-0 shadow-sm p-4">
+      <h5 class="fw-bold mb-3"><i class="fa-solid fa-lightbulb text-warning me-2"></i>Question-by-Question Evaluation & Explanations</h5>
+      <div id="explanationListContainer"></div>
+    </div>
+  </div>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const box = document.getElementById('explanationListContainer');
+      const last = JSON.parse(localStorage.getItem('lefun_last_quiz_review') || 'null');
+      if (!box || !last || !Array.isArray(last.questions)) return;
+      box.innerHTML = last.questions.map((q, idx) => {
+        const userAns = last.answers ? last.answers[idx] : null;
+        const isCorrect = userAns === q.correctAnswer;
+        const userText = (userAns !== null && userAns !== undefined && q.options[userAns]) ? q.options[userAns] : 'Not Answered';
+        const correctText = q.options[q.correctAnswer] || '';
+        return `<div class="p-3 mb-3 rounded border ${isCorrect ? 'border-success bg-success bg-opacity-10' : 'border-danger bg-danger bg-opacity-10'}">
+          <div class="fw-bold text-dark mb-1">${q.question}</div>
+          <div class="small mb-1"><strong>Your Answer:</strong> <span class="${isCorrect ? 'text-success' : 'text-danger'} fw-semibold">${userText}</span></div>
+          <div class="small mb-2"><strong>Correct Answer:</strong> <span class="text-success fw-semibold">${correctText}</span></div>
+          <div class="small text-muted bg-white p-2 rounded border"><strong>Explanation:</strong> ${q.explanation || 'Evaluated per standard syllabus concept.'}</div>
+        </div>`;
+      }).join('');
+    });
+  </script>
+
+</body>
+</html>

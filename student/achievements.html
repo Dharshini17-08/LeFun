@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Achievements & XP – LeFun</title>
+  
+  <!-- Bootstrap 5 CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <!-- Font Awesome 6 Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <!-- Core Design System -->
+  <link rel="stylesheet" href="../assets/css/main.css">
+  <link rel="stylesheet" href="../assets/css/dashboard.css">
+</head>
+<body>
+
+  <div id="toast-container"></div>
+
+  <div class="app-layout">
+    <!-- SIDEBAR -->
+    <aside class="app-sidebar">
+      <div class="sidebar-header">
+        <a href="dashboard.html" class="sidebar-brand">
+          <img src="../assets/images/logo-white.svg" alt="LeFun Logo">
+        </a>
+        <button class="sidebar-close-btn"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+
+      <div class="sidebar-menu-wrapper">
+        <div class="sidebar-section-title">Main Menu</div>
+        <ul class="sidebar-nav">
+          <li class="sidebar-nav-item"><a href="dashboard.html" class="nav-link"><i class="fa-solid fa-house"></i><span>Dashboard</span></a></li>
+          <li class="sidebar-nav-item"><a href="my-learning.html" class="nav-link"><i class="fa-solid fa-book-open"></i><span>My Learning</span></a></li>
+          <li class="sidebar-nav-item"><a href="quizzes.html" class="nav-link"><i class="fa-solid fa-circle-question"></i><span>Quizzes</span></a></li>
+          <li class="sidebar-nav-item"><a href="achievements.html" class="nav-link active"><i class="fa-solid fa-award"></i><span>Achievements</span></a></li>
+          <li class="sidebar-nav-item"><a href="leaderboard.html" class="nav-link"><i class="fa-solid fa-trophy"></i><span>Leaderboard</span></a></li>
+          <li class="sidebar-nav-item"><a href="../competitions/index.html" class="nav-link"><i class="fa-solid fa-flag-checkered"></i><span>Competitions</span></a></li>
+        </ul>
+        <div class="sidebar-section-title">Preferences</div>
+        <ul class="sidebar-nav">
+          <li class="sidebar-nav-item"><a href="settings.html" class="nav-link"><i class="fa-solid fa-gear"></i><span>Settings</span></a></li>
+          <li class="sidebar-nav-item"><a href="../index.html" class="nav-link"><i class="fa-solid fa-globe"></i><span>Public Site</span></a></li>
+        </ul>
+      </div>
+
+      <div class="sidebar-footer">
+        <div class="user-mini-card">
+          <img src="../assets/images/avatar-student.svg" alt="Avatar" class="user-mini-avatar">
+          <div class="user-mini-info">
+            <div class="user-mini-name">Alex Morgan</div>
+            <div class="user-mini-role">Student • Class 8</div>
+          </div>
+          <button class="user-mini-logout" onclick="App.logoutUser()"><i class="fa-solid fa-right-from-bracket"></i></button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- MAIN APP CONTENT -->
+    <div class="app-main">
+      <header class="app-topbar">
+        <div class="topbar-left">
+          <button class="sidebar-toggle-btn"><i class="fa-solid fa-bars"></i></button>
+          <div class="topbar-search-box">
+            <i class="fa-solid fa-magnifying-glass"></i>
+            <input type="text" class="topbar-search-input" placeholder="Search achievements...">
+          </div>
+        </div>
+        <div class="topbar-right">
+          <div class="user-profile-chip">
+            <img src="../assets/images/avatar-student.svg" alt="Profile">
+            <div class="user-profile-chip-info">
+              <span class="user-profile-chip-name">Alex Morgan</span>
+              <span class="user-profile-chip-sub">STUDENT • Class 8</span>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <main class="app-content">
+        <!-- Breadcrumb -->
+        <ul class="breadcrumb-custom">
+          <li><a href="dashboard.html">Dashboard</a></li>
+          <li class="separator"><i class="fa-solid fa-chevron-right"></i></li>
+          <li>Achievements & XP</li>
+        </ul>
+
+        <!-- Gamification Overview Banner -->
+        <div class="welcome-hero-banner mb-4">
+          <div class="welcome-hero-content">
+            <span class="badge-custom badge-amber mb-2"><i class="fa-solid fa-crown text-warning me-1"></i> Level 3 Scholar</span>
+            <h1 class="welcome-hero-title mb-2">1,250 Total XP</h1>
+            <p class="welcome-hero-text mb-3">You need <strong>250 more XP</strong> to advance to <strong>Level 4 Grandmaster</strong>!</p>
+            <div class="progress" style="height: 10px; max-width: 460px; background: rgba(255,255,255,0.2);">
+              <div class="progress-bar bg-warning" style="width: 75%;"></div>
+            </div>
+          </div>
+          <div class="welcome-hero-art d-none d-lg-flex">
+            <i class="fa-solid fa-medal text-warning" style="font-size: 5.5rem;"></i>
+          </div>
+        </div>
+
+        <!-- 7-Day Streak Tracker Card -->
+        <div class="card-custom mb-4">
+          <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-3">
+            <div>
+              <h4 class="fw-bold mb-1"><i class="fa-solid fa-fire text-danger me-2"></i> 5-Day Learning Streak Active!</h4>
+              <p class="text-muted small mb-0">Study every day to keep your streak alive and earn special milestone multiplier badges.</p>
+            </div>
+            <span class="badge-custom badge-success">Streak Protected 🔥</span>
+          </div>
+
+          <div class="row g-2 text-center pt-2">
+            <div class="col">
+              <div class="p-2 border rounded-3 bg-light">
+                <div class="text-muted small mb-1">Mon</div>
+                <div class="text-success fw-bold"><i class="fa-solid fa-circle-check"></i></div>
+              </div>
+            </div>
+            <div class="col">
+              <div class="p-2 border rounded-3 bg-light">
+                <div class="text-muted small mb-1">Tue</div>
+                <div class="text-success fw-bold"><i class="fa-solid fa-circle-check"></i></div>
+              </div>
+            </div>
+            <div class="col">
+              <div class="p-2 border rounded-3 bg-light">
+                <div class="text-muted small mb-1">Wed</div>
+                <div class="text-success fw-bold"><i class="fa-solid fa-circle-check"></i></div>
+              </div>
+            </div>
+            <div class="col">
+              <div class="p-2 border rounded-3 bg-light">
+                <div class="text-muted small mb-1">Thu</div>
+                <div class="text-success fw-bold"><i class="fa-solid fa-circle-check"></i></div>
+              </div>
+            </div>
+            <div class="col">
+              <div class="p-2 border rounded-3 bg-white border-primary" style="box-shadow: 0 0 0 2px #7135E8;">
+                <div class="text-primary fw-bold small mb-1">Fri (Today)</div>
+                <div class="text-warning fw-bold"><i class="fa-solid fa-fire"></i></div>
+              </div>
+            </div>
+            <div class="col">
+              <div class="p-2 border rounded-3 bg-light opacity-50">
+                <div class="text-muted small mb-1">Sat</div>
+                <div class="text-muted"><i class="fa-regular fa-circle"></i></div>
+              </div>
+            </div>
+            <div class="col">
+              <div class="p-2 border rounded-3 bg-light opacity-50">
+                <div class="text-muted small mb-1">Sun</div>
+                <div class="text-muted"><i class="fa-regular fa-circle"></i></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Badges Showcase -->
+        <div class="card-custom">
+          <div class="d-flex align-items-center justify-content-between mb-4">
+            <div>
+              <h4 class="fw-bold mb-1"><i class="fa-solid fa-award text-primary me-2"></i> Badges & Accolades</h4>
+              <p class="text-muted small mb-0">Showcase your hard-earned achievements across academic and gamified milestones.</p>
+            </div>
+            <span class="badge-custom badge-purple" id="unlockedCountBadge">8 Unlocked</span>
+          </div>
+
+          <div class="row g-3" id="badgesFullGrid">
+            <!-- Dynamically populated -->
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- Scripts -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="../assets/js/data.js"></script>
+  <script src="../assets/js/storage.js"></script>
+  <script src="../assets/js/syllabus-patch.js"></script>
+  <script src="../assets/js/auth.js"></script>
+  <script src="../assets/js/app.js"></script>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const student = AuthService.requireAuth(['student']);
+      renderAllBadges(student);
+    });
+
+    function renderAllBadges(student) {
+      const container = document.getElementById('badgesFullGrid');
+      const allBadges = StorageService.getData().badges;
+      const userBadgeIds = student.badges || [];
+
+      document.getElementById('unlockedCountBadge').textContent = `${userBadgeIds.length} of ${allBadges.length} Unlocked`;
+
+      container.innerHTML = allBadges.map(b => {
+        const isUnlocked = userBadgeIds.includes(b.id);
+        return `
+          <div class="col-md-6 col-lg-3">
+            <div class="p-3 border rounded-4 text-center h-100 ${isUnlocked ? 'bg-white shadow-sm' : 'bg-light opacity-50'}">
+              <div class="mb-3">
+                <img src="${b.icon}" alt="${b.name}" style="width: 64px; height: 64px; filter: ${isUnlocked ? 'none' : 'grayscale(100%)'};">
+              </div>
+              <h6 class="fw-bold text-dark mb-1">${b.name}</h6>
+              <p class="text-muted small mb-2" style="font-size: 0.8rem; min-height: 40px;">${b.desc}</p>
+              <div>
+                ${isUnlocked ? 
+                  `<span class="badge bg-success-subtle text-success rounded-pill px-3 py-1"><i class="fa-solid fa-check me-1"></i> Unlocked</span>` : 
+                  `<span class="badge bg-secondary-subtle text-secondary rounded-pill px-3 py-1"><i class="fa-solid fa-lock me-1"></i> Requires ${b.xpRequirement || 500} XP</span>`
+                }
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+  </script>
+</body>
+</html>
