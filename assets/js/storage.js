@@ -1,6 +1,6 @@
 /**
- * LeFun Learning Platform - LocalStorage Persistence & State Manager
- * Handles data synchronization, session state, duplicate-XP protection, and CRUD operations.
+ * LeFun Learning Platform - Backend Sync & State Manager
+ * Synchronizes state with the Flask + MySQL backend API with localStorage fallback.
  */
 
 const STORAGE_KEYS = {
@@ -9,32 +9,32 @@ const STORAGE_KEYS = {
   SESSION_REMEMBER: 'lefun_remember_me'
 };
 
+const API_BASE = (window.location.hostname === '127.0.0.1' || window.location.hostname === 'localhost')
+  ? 'http://127.0.0.1:5000/api'
+  : (window.LEFUN_API_URL || '/api');
+
 const StorageService = {
-  /**
-   * Initializes local storage with seed data if not present or corrupt
-   */
   init() {
     try {
       const raw = localStorage.getItem(STORAGE_KEYS.DATA);
       if (!raw) {
         localStorage.setItem(STORAGE_KEYS.DATA, JSON.stringify(DEFAULT_DATA));
       } else if (JSON.parse(raw).dataVersion !== DEFAULT_DATA.dataVersion) {
-        // Migration: add any new default subjects/quizzes without touching users/progress
         const parsed = JSON.parse(raw);
         ['subjects', 'quizzes'].forEach(k => {
           parsed[k] = parsed[k] || [];
-          DEFAULT_DATA[k].forEach(d => { if (!parsed[k].some(x => x.id === d.id)) parsed[k].push(d); });
+          (DEFAULT_DATA[k] || []).forEach(d => {
+            if (!parsed[k].some(x => x.id === d.id)) parsed[k].push(d);
+          });
         });
         parsed.dataVersion = DEFAULT_DATA.dataVersion;
         localStorage.setItem(STORAGE_KEYS.DATA, JSON.stringify(parsed));
       } else if (raw.includes("f15u5H_2G3k") || raw.includes("e_Xw2eF1U6k") || !raw.includes("youtube-nocookie.com")) {
-        // Automatically upgrade existing localStorage with verified educational video URLs
         try {
           const parsed = JSON.parse(raw);
           parsed.subjects = DEFAULT_DATA.subjects;
           parsed.submissions = DEFAULT_DATA.submissions;
           localStorage.setItem(STORAGE_KEYS.DATA, JSON.stringify(parsed));
-          console.log("LeFun: Upgraded syllabus video sources with verified educational streams.");
         } catch (err) {
           localStorage.setItem(STORAGE_KEYS.DATA, JSON.stringify(DEFAULT_DATA));
         }
@@ -45,12 +45,8 @@ const StorageService = {
     }
   },
 
-  /**
-   * Reset local storage back to default mock data (useful for demonstration reset)
-   */
   resetToDefaults() {
     localStorage.setItem(STORAGE_KEYS.DATA, JSON.stringify(DEFAULT_DATA));
-    // If currently logged in, re-sync session
     const current = this.getCurrentUser();
     if (current) {
       const updated = this.getUsers().find(u => u.username === current.username);
@@ -60,9 +56,6 @@ const StorageService = {
     }
   },
 
-  /**
-   * Fetch all app data
-   */
   getData() {
     this.init();
     try {
@@ -72,9 +65,6 @@ const StorageService = {
     }
   },
 
-  /**
-   * Save entire app data tree
-   */
   saveData(data) {
     try {
       localStorage.setItem(STORAGE_KEYS.DATA, JSON.stringify(data));
@@ -91,13 +81,7 @@ const StorageService = {
   getCurrentUser() {
     try {
       const u = localStorage.getItem(STORAGE_KEYS.CURRENT_USER);
-      if (!u) {
-        // Default to demo student if none logged in yet
-        const defaultStudent = this.getData().users.find(x => x.username === 'alex');
-        this.setCurrentUser(defaultStudent);
-        return defaultStudent;
-      }
-      return JSON.parse(u);
+      return u ? JSON.parse(u) : null;
     } catch (e) {
       return null;
     }
@@ -121,7 +105,10 @@ const StorageService = {
 
   getUserByUsername(username) {
     const users = this.getUsers();
-    return users.find(u => u.username.toLowerCase() === username.toLowerCase() || u.email.toLowerCase() === username.toLowerCase());
+    return users.find(u =>
+      u.username.toLowerCase() === username.toLowerCase() ||
+      u.email.toLowerCase() === username.toLowerCase()
+    );
   },
 
   saveUser(userObj) {
@@ -135,7 +122,6 @@ const StorageService = {
     }
     this.saveData(data);
 
-    // Keep session in sync if updated user is current user
     const current = this.getCurrentUser();
     if (current && current.username === userObj.username) {
       this.setCurrentUser(data.users[idx >= 0 ? idx : data.users.length - 1]);
@@ -154,13 +140,6 @@ const StorageService = {
   /* -------------------------------------------------------------
      XP & GAMIFICATION (PREVENTS DUPLICATE XP)
   ------------------------------------------------------------- */
-  /**
-   * Awards XP for a completed activity, guaranteeing NO DUPLICATE REWARD
-   * @param {string} activityId unique identifier (e.g. 'topic_math_1', 'quiz_sci_1')
-   * @param {number} xpAmount XP to award
-   * @param {string} activityName Human-readable name for logging
-   * @returns {Object} result metadata
-   */
   awardActivityXP(activityId, xpAmount, activityName) {
     const currentUser = this.getCurrentUser();
     if (!currentUser || currentUser.role !== 'student') {
@@ -175,7 +154,6 @@ const StorageService = {
     student.completedActivities = student.completedActivities || [];
     student.badges = student.badges || [];
 
-    // DUPLICATE CHECK: Prevent duplicate XP rewards for the same completed activity
     if (student.completedActivities.includes(activityId)) {
       return {
         success: false,
@@ -185,35 +163,31 @@ const StorageService = {
       };
     }
 
-    // Award XP
     student.completedActivities.push(activityId);
-    if (!String(activityId).startsWith("quiz")) { setTimeout(() => this._syncStudentToDB(this.getCurrentUser(), { activityId, points: xpAmount, activityName }), 50); }
     student.xp = (student.xp || 0) + Number(xpAmount);
 
-    // Update streak if today is consecutive
     const today = new Date().toISOString().split("T")[0];
     if (student.lastActiveDate !== today) {
       student.streak = (student.streak || 0) + 1;
       student.lastActiveDate = today;
     }
 
-    // Check for newly unlocked badges
     const newUnlockedBadges = [];
-    data.badges.forEach(badge => {
-      if (!student.badges.includes(badge.id)) {
-        if (student.xp >= (badge.xpRequirement || 999999)) {
-          student.badges.push(badge.id);
-          newUnlockedBadges.push(badge);
-        }
+    (data.badges || []).forEach(badge => {
+      if (!student.badges.includes(badge.id) && student.xp >= (badge.xpRequirement || 999999)) {
+        student.badges.push(badge.id);
+        newUnlockedBadges.push(badge);
       }
     });
 
-    // Save updated data
     data.users[userIndex] = student;
     this.saveData(data);
     this.setCurrentUser(student);
 
-    // Audit log
+    if (!String(activityId).startsWith("quiz")) {
+      setTimeout(() => this._syncStudentToDB(this.getCurrentUser(), { activityId, points: xpAmount, activityName }), 50);
+    }
+
     this.addAuditLog(
       'XP Earned',
       `${student.username} (Student)`,
@@ -258,7 +232,6 @@ const StorageService = {
 
     student.quizHistory.unshift(record);
 
-    // If passed, attempt to award XP using no-duplicate rule
     let xpStatus = { success: false, duplicate: true };
     if (passed && xpReward > 0) {
       xpStatus = this.awardActivityXP(quizId, xpReward, quizTitle);
@@ -269,16 +242,20 @@ const StorageService = {
     }
 
     const updatedSt = this.getCurrentUser();
-    await this._syncStudentToDB(updatedSt, xpStatus.success ? { activityId: quizId, points: xpReward, activityName: quizTitle } : null, record);
+    await this._syncStudentToDB(
+      updatedSt,
+      xpStatus.success ? { activityId: quizId, points: xpReward, activityName: quizTitle } : null,
+      record
+    );
     return { record, xpStatus };
   },
 
   /* -------------------------------------------------------------
-     SYLLABUS (SUBJECTS, CHAPTERS, TOPICS)
+     SYLLABUS & BACKEND SYNCHRONIZATION
   ------------------------------------------------------------- */
   async syncApprovedLessons() {
     try {
-      const resp = await fetch('http://127.0.0.1:5000/api/student/approved-lessons');
+      const resp = await fetch(`${API_BASE}/student/approved-lessons`);
       const res = await resp.json();
       if (res.success && Array.isArray(res.lessons)) {
         const data = this.getData();
@@ -286,7 +263,14 @@ const StorageService = {
           const topicId = 'db_topic_' + l.material_id;
           let sub = data.subjects.find(x => x.standard === l.standard && x.name.toLowerCase() === l.subject_name.toLowerCase());
           if (!sub) {
-            sub = { id: 'db_sub_' + l.standard.replace(/\s+/g,'') + '_' + l.subject_name, name: l.subject_name, standard: l.standard, iconClass: 'fa-solid fa-book-open', color: '#7135E8', chapters: [] };
+            sub = {
+              id: 'db_sub_' + l.standard.replace(/\s+/g, '') + '_' + l.subject_name,
+              name: l.subject_name,
+              standard: l.standard,
+              iconClass: 'fa-solid fa-book-open',
+              color: '#7135E8',
+              chapters: []
+            };
             data.subjects.push(sub);
           }
           let chap = sub.chapters.find(c => c.title.toLowerCase() === l.chapter_title.toLowerCase());
@@ -295,108 +279,168 @@ const StorageService = {
             sub.chapters.push(chap);
           }
           if (!chap.topics.some(t => t.id === topicId)) {
-            chap.topics.push({ id: topicId, title: l.title, duration: Math.max(5, Math.round((l.duration_seconds || 600)/60)) + ' mins', xpAward: l.xp_reward || 50, videoUrl: l.video_url || 'https://www.youtube-nocookie.com/embed/1sIWez9HAbA', notes: l.description || 'Approved educator lesson.' });
+            chap.topics.push({
+              id: topicId,
+              title: l.title,
+              duration: Math.max(5, Math.round((l.duration_seconds || 600) / 60)) + ' mins',
+              xpAward: l.xp_reward || 50,
+              videoUrl: l.video_url || 'https://www.youtube-nocookie.com/embed/1sIWez9HAbA',
+              notes: l.description || 'Approved educator lesson.'
+            });
           }
         });
         this.saveData(data);
       }
-    } catch (e) { console.warn('Using local syllabus'); }
+    } catch (e) {
+      console.warn('Using cached syllabus:', e.message);
+    }
   },
 
   async _syncStudentToDB(student, xpEvent = null, quizRecord = null) {
     if (!student) return;
     try {
-      await fetch('http://127.0.0.1:5000/api/student/progress', {
+      await fetch(`${API_BASE}/student/progress`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ db_user_id: student.db_user_id || null, username: student.username, profile: student, xp_event: xpEvent, quiz_record: quizRecord })
+        body: JSON.stringify({
+          db_user_id: student.db_user_id || null,
+          username: student.username,
+          profile: student,
+          xp_event: xpEvent,
+          quiz_record: quizRecord
+        })
       });
-    } catch (e) { console.warn('Saved student progress locally'); }
+    } catch (e) {
+      console.warn('Saved student progress to local cache:', e.message);
+    }
   },
 
   async syncLinkedChild() {
     const parent = this.getCurrentUser();
     if (!parent || parent.role !== 'parent') return null;
     try {
-      const resp = await fetch('http://127.0.0.1:5000/api/parent/child-data?parent=' + encodeURIComponent(parent.username));
+      const resp = await fetch(`${API_BASE}/parent/child-data?parent=${encodeURIComponent(parent.username)}`);
       const res = await resp.json();
       if (res.success && res.student) {
         const data = this.getData();
         const idx = data.users.findIndex(u => u.username.toLowerCase() === res.student.username.toLowerCase());
-        if (idx >= 0) { data.users[idx] = { ...data.users[idx], ...res.student }; } else { data.users.push(res.student); }
+        if (idx >= 0) {
+          data.users[idx] = { ...data.users[idx], ...res.student };
+        } else {
+          data.users.push(res.student);
+        }
         this.saveData(data);
         parent.linkedStudentUsername = res.student.username;
         this.setCurrentUser(parent);
         return res.student;
       }
-    } catch (e) { console.warn('Using local child profile'); }
+    } catch (e) {
+      console.warn('Using cached child profile:', e.message);
+    }
     return null;
   },
 
   async syncAdminUsers() {
     try {
-      const resp = await fetch('http://127.0.0.1:5000/api/admin/users');
+      const resp = await fetch(`${API_BASE}/admin/users`);
       const res = await resp.json();
       if (res.success && Array.isArray(res.users)) {
         const data = this.getData();
         res.users.forEach(dbU => {
           const idx = data.users.findIndex(u => u.username.toLowerCase() === dbU.username.toLowerCase());
-          if (idx >= 0) { data.users[idx] = { ...data.users[idx], ...dbU }; } else { data.users.push(dbU); }
+          if (idx >= 0) {
+            data.users[idx] = { ...data.users[idx], ...dbU };
+          } else {
+            data.users.push(dbU);
+          }
         });
         this.saveData(data);
       }
-    } catch (e) { console.warn('Using local users'); }
+    } catch (e) {
+      console.warn('Using cached users:', e.message);
+    }
   },
 
   async syncAdminSyllabus() {
     try {
-      const resp = await fetch('http://127.0.0.1:5000/api/admin/syllabus');
+      const resp = await fetch(`${API_BASE}/admin/syllabus`);
       const res = await resp.json();
       if (res.success && Array.isArray(res.rows)) {
         const data = this.getData();
         res.rows.forEach(r => {
           let sub = data.subjects.find(x => x.standard === r.standard && x.name.toLowerCase() === r.subject_name.toLowerCase());
           if (!sub) {
-            sub = { id: 'db_sub_' + r.subject_id, name: r.subject_name, standard: r.standard, iconClass: 'fa-solid fa-book', colorType: 'math', chapters: [] };
+            sub = {
+              id: 'db_sub_' + r.subject_id,
+              name: r.subject_name,
+              standard: r.standard,
+              iconClass: 'fa-solid fa-book',
+              colorType: 'math',
+              chapters: []
+            };
             data.subjects.push(sub);
           }
           if (r.chapter_id && !sub.chapters.some(c => c.title.toLowerCase() === r.chapter_title.toLowerCase())) {
-            sub.chapters.push({ id: 'db_chap_' + r.chapter_id, title: r.chapter_title, order: sub.chapters.length + 1, topics: r.topic_id ? [{ id: 'db_t_' + r.topic_id, title: r.topic_title, duration: '15 mins', xpAward: r.xp_reward || 50 }] : [] });
+            sub.chapters.push({
+              id: 'db_chap_' + r.chapter_id,
+              title: r.chapter_title,
+              order: sub.chapters.length + 1,
+              topics: r.topic_id
+                ? [{ id: 'db_t_' + r.topic_id, title: r.topic_title, duration: '15 mins', xpAward: r.xp_reward || 50 }]
+                : []
+            });
           }
         });
         this.saveData(data);
       }
-    } catch (e) { console.warn('Using local syllabus'); }
+    } catch (e) {
+      console.warn('Using cached syllabus:', e.message);
+    }
   },
 
   async syncCompetitionsAndLogs() {
     try {
-      const [cResp, lResp] = await Promise.all([fetch('http://127.0.0.1:5000/api/competitions'), fetch('http://127.0.0.1:5000/api/audit-logs')]);
-      const cRes = await cResp.json(); const lRes = await lResp.json();
+      const [cResp, lResp] = await Promise.all([
+        fetch(`${API_BASE}/competitions`),
+        fetch(`${API_BASE}/audit-logs`)
+      ]);
+      const cRes = await cResp.json();
+      const lRes = await lResp.json();
       const data = this.getData();
       if (cRes.success && Array.isArray(cRes.competitions)) {
-        cRes.competitions.forEach(dbC => { if (!data.competitions.some(x => x.title.toLowerCase() === dbC.title.toLowerCase())) data.competitions.unshift(dbC); });
+        cRes.competitions.forEach(dbC => {
+          if (!data.competitions.some(x => x.title.toLowerCase() === dbC.title.toLowerCase())) {
+            data.competitions.unshift(dbC);
+          }
+        });
       }
       if (lRes.success && Array.isArray(lRes.logs) && lRes.logs.length) {
         data.auditLogs = [...lRes.logs, ...(data.auditLogs || [])].slice(0, 100);
       }
       this.saveData(data);
-    } catch (e) { console.warn('Using local competitions/logs'); }
+    } catch (e) {
+      console.warn('Using cached competitions/logs:', e.message);
+    }
   },
 
   async syncAdminQuizzes() {
     try {
-      const resp = await fetch('http://127.0.0.1:5000/api/admin/quizzes');
+      const resp = await fetch(`${API_BASE}/admin/quizzes`);
       const res = await resp.json();
       if (res.success && Array.isArray(res.quizzes)) {
         const data = this.getData();
-        res.quizzes.forEach(dbQ => { if (!data.quizzes.some(x => x.title.toLowerCase() === dbQ.title.toLowerCase())) data.quizzes.unshift(dbQ); });
+        res.quizzes.forEach(dbQ => {
+          if (!data.quizzes.some(x => x.title.toLowerCase() === dbQ.title.toLowerCase())) {
+            data.quizzes.unshift(dbQ);
+          }
+        });
         this.saveData(data);
       }
-    } catch (e) { console.warn('Using local quizzes'); }
+    } catch (e) {
+      console.warn('Using cached quizzes:', e.message);
+    }
   },
 
-    // LEFUN_DEDUPE_SUBJECTS
   _normalizeSubjectName(name) {
     const key = String(name || '').trim().toLowerCase();
     const map = {
@@ -437,7 +481,19 @@ const StorageService = {
       data.subjects.push(subject);
     }
     this.saveData(data);
-    if (subject.chapters && subject.chapters.length) { const lastCh = subject.chapters[subject.chapters.length - 1]; fetch("http://127.0.0.1:5000/api/admin/syllabus", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ standard: subject.standard, subject_name: subject.name, chapter_title: lastCh.title, order: lastCh.order || 1 }) }).catch(() => {}); }
+    if (subject.chapters && subject.chapters.length) {
+      const lastCh = subject.chapters[subject.chapters.length - 1];
+      fetch(`${API_BASE}/admin/syllabus`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          standard: subject.standard,
+          subject_name: subject.name,
+          chapter_title: lastCh.title,
+          order: lastCh.order || 1
+        })
+      }).catch(() => {});
+    }
     return subject;
   },
 
@@ -457,7 +513,12 @@ const StorageService = {
   },
 
   saveQuiz(quiz) {
-    fetch('http://127.0.0.1:5000/api/admin/quizzes', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(quiz) }).catch(() => {});
+    fetch(`${API_BASE}/admin/quizzes`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(quiz)
+    }).catch(() => {});
+
     const data = this.getData();
     const idx = data.quizzes.findIndex(q => q.id === quiz.id);
     if (idx >= 0) {
@@ -486,24 +547,26 @@ const StorageService = {
 
   async syncSubmissions() {
     try {
-      const resp = await fetch('http://127.0.0.1:5000/api/submissions');
+      const resp = await fetch(`${API_BASE}/submissions`);
       const res = await resp.json();
       if (res.success && Array.isArray(res.submissions)) {
         const data = this.getData();
-        const demoOnly = (data.submissions || []).filter(x => !String(x.id).startsWith('db_'));
-        data.submissions = [...res.submissions, ...demoOnly];
+        data.submissions = res.submissions;
         this.saveData(data);
         return data.submissions;
       }
-    } catch (e) { console.warn('Using local submissions cache'); }
+    } catch (e) {
+      console.warn('Using cached submissions:', e.message);
+    }
     return this.getSubmissions();
   },
 
   async addSubmission(submission) {
     const u = this.getCurrentUser();
     if (u && u.db_user_id) submission.db_user_id = u.db_user_id;
+
     try {
-      const resp = await fetch('http://127.0.0.1:5000/api/submissions', {
+      const resp = await fetch(`${API_BASE}/submissions`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(submission)
@@ -513,7 +576,10 @@ const StorageService = {
         submission.id = res.id;
         submission.db_material_id = res.db_material_id;
       }
-    } catch (e) { console.warn('Saved locally only'); }
+    } catch (e) {
+      console.warn('Saved submission to local cache:', e.message);
+    }
+
     const data = this.getData();
     if (!submission.id) submission.id = 'subm_' + Date.now();
     submission.submittedDate = new Date().toISOString().split('T')[0];
@@ -521,19 +587,25 @@ const StorageService = {
     submission.feedback = 'Submitted for academic administrator review.';
     data.submissions.unshift(submission);
     this.saveData(data);
-    this.addAuditLog('New Contribution', submission.contributorName, `Submitted content '${submission.title}' for ${submission.subject}`);
+    this.addAuditLog(
+      'New Contribution',
+      submission.contributorName || (u && u.fullName) || 'Contributor',
+      `Submitted content '${submission.title}' for ${submission.subject}`
+    );
     return submission;
   },
 
   async updateSubmissionStatus(submissionId, status, feedback) {
     if (String(submissionId).startsWith('db_')) {
       try {
-        await fetch(`http://127.0.0.1:5000/api/submissions/${submissionId}/review`, {
+        await fetch(`${API_BASE}/submissions/${submissionId}/review`, {
           method: 'PUT',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ status, feedback })
         });
-      } catch (e) { console.warn('Failed to sync approval to MySQL'); }
+      } catch (e) {
+        console.warn('Failed to sync approval to database:', e.message);
+      }
     }
     const data = this.getData();
     const idx = data.submissions.findIndex(x => x.id === submissionId);
@@ -578,7 +650,12 @@ const StorageService = {
   },
 
   saveCompetition(comp) {
-    fetch('http://127.0.0.1:5000/api/competitions', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(comp) }).catch(() => {});
+    fetch(`${API_BASE}/competitions`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(comp)
+    }).catch(() => {});
+
     const data = this.getData();
     const idx = data.competitions.findIndex(c => c.id === comp.id);
     if (idx >= 0) {
@@ -606,7 +683,12 @@ const StorageService = {
   },
 
   addAuditLog(action, user, details) {
-    fetch('http://127.0.0.1:5000/api/audit-logs', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action, user, details }) }).catch(() => {});
+    fetch(`${API_BASE}/audit-logs`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action, user, details })
+    }).catch(() => {});
+
     const data = this.getData();
     data.auditLogs = data.auditLogs || [];
     const newLog = {
@@ -623,5 +705,4 @@ const StorageService = {
   }
 };
 
-// Initialize on script load
 StorageService.init();

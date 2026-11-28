@@ -45,6 +45,18 @@ function showToast(title, message, type = 'info') {
 
 // Global App Utilities
 const App = {
+  _resolveAssetPath(path) {
+    if (!path) return '';
+    const isSubDir =
+      window.location.pathname.includes('/student/') ||
+      window.location.pathname.includes('/parent/') ||
+      window.location.pathname.includes('/contributor/') ||
+      window.location.pathname.includes('/admin/') ||
+      window.location.pathname.includes('/competitions/');
+    const clean = String(path).replace(/^\.\.\//, '');
+    return isSubDir ? `../${clean}` : clean;
+  },
+
   init() {
     this.setupSidebarToggle();
     this.setupActiveLinks();
@@ -95,14 +107,16 @@ const App = {
     const user = StorageService.getCurrentUser();
     if (!user) return;
 
+    const resolvedAvatar = user.avatar ? this._resolveAssetPath(user.avatar) : '';
+
     // Topbar Profile Chip
     const nameEl = document.querySelector('.user-profile-chip-name');
     const subEl = document.querySelector('.user-profile-chip-sub');
     const avatarEl = document.querySelector('.user-profile-chip img');
 
     if (nameEl) nameEl.textContent = user.fullName || user.username;
-    if (subEl) subEl.textContent = user.role.toUpperCase() + (user.standard ? ` • ${user.standard}` : '');
-    if (avatarEl && user.avatar) avatarEl.src = user.avatar.replace('../', '');
+    if (subEl) subEl.textContent = (user.role || '').toUpperCase() + (user.standard ? ` • ${user.standard}` : '');
+    if (avatarEl && resolvedAvatar) avatarEl.src = resolvedAvatar;
 
     // Sidebar Bottom Info
     const sbNameEl = document.querySelector('.user-mini-name');
@@ -110,8 +124,8 @@ const App = {
     const sbAvatarEl = document.querySelector('.user-mini-avatar');
 
     if (sbNameEl) sbNameEl.textContent = user.fullName || user.username;
-    if (sbRoleEl) sbRoleEl.textContent = user.role.charAt(0).toUpperCase() + user.role.slice(1);
-    if (sbAvatarEl && user.avatar) sbAvatarEl.src = user.avatar.replace('../', '');
+    if (sbRoleEl && user.role) sbRoleEl.textContent = user.role.charAt(0).toUpperCase() + user.role.slice(1);
+    if (sbAvatarEl && resolvedAvatar) sbAvatarEl.src = resolvedAvatar;
   },
 
   setupGlobalSearch() {
@@ -122,7 +136,6 @@ const App = {
           const query = input.value.trim().toLowerCase();
           if (!query) return;
 
-          // Quick search jump
           if (query.includes('math') || query.includes('algebra') || query.includes('equation')) {
             showToast('Search Result', 'Navigating to Mathematics module...', 'info');
             setTimeout(() => window.location.href = '../student/my-learning.html?subject=sub_math', 500);
@@ -139,7 +152,7 @@ const App = {
             showToast('Search Result', 'Opening Leaderboard...', 'info');
             setTimeout(() => window.location.href = '../student/leaderboard.html', 500);
           } else {
-            showToast('Search', `Found 3 learning topics matching "${input.value}"!`, 'info');
+            showToast('Search', `Searching learning topics for "${input.value}"...`, 'info');
           }
         }
       });
@@ -147,18 +160,18 @@ const App = {
   },
 
   setupRoleSwitcher() {
-    // Allows switching demo accounts directly from any portal
-    window.switchDemoRole = function(role) {
+    window.switchAccountRole = function(role) {
       const users = StorageService.getUsers();
       const targetUser = users.find(u => u.role === role);
       if (targetUser) {
         StorageService.setCurrentUser(targetUser);
-        showToast('Demo Switch', `Switched to ${targetUser.fullName} (${role.toUpperCase()})`, 'success');
+        showToast('Account Switch', `Switched to ${targetUser.fullName} (${role.toUpperCase()})`, 'success');
         setTimeout(() => {
           AuthService.redirectToDashboard(role);
         }, 600);
       }
     };
+    window.switchDemoRole = window.switchAccountRole;
   },
 
   logoutUser() {
@@ -181,29 +194,3 @@ const App = {
 document.addEventListener('DOMContentLoaded', () => {
   App.init();
 });
-
-
-/* ---------- Demo-mode bar: marks demo-only behaviour + global reset ---------- */
-(function () {
-  function mount() {
-    if (document.getElementById('demoBar')) return;
-    const bar = document.createElement('div');
-    bar.id = 'demoBar';
-    bar.setAttribute('role', 'region');
-    bar.setAttribute('aria-label', 'Demo mode');
-    bar.style.cssText = 'position:fixed;bottom:12px;left:12px;z-index:2000;display:flex;gap:8px;align-items:center;' +
-      'background:#321477;color:#fff;padding:6px 8px 6px 12px;border-radius:999px;font-size:.78rem;box-shadow:0 4px 14px rgba(0,0,0,.25);max-width:calc(100vw - 24px)';
-    bar.innerHTML = '<span>Demo mode · data stays in this browser</span>' +
-      '<button type="button" id="demoResetBtn" style="border:0;border-radius:999px;padding:4px 10px;background:#fff;color:#321477;font-weight:600;cursor:pointer">Reset demo data</button>';
-    document.body.appendChild(bar);
-    document.getElementById('demoResetBtn').addEventListener('click', () => {
-      if (!confirm('Reset all demo data (users, progress, submissions) to the original sample data?')) return;
-      localStorage.removeItem('lefun_data');
-      sessionStorage.clear();
-      if (window.StorageService) StorageService.resetToDefaults();
-      if (typeof showToast === 'function') showToast('Reset', 'Demo data restored', 'info');
-      setTimeout(() => location.reload(), 500);
-    });
-  }
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mount); else mount();
-})();
