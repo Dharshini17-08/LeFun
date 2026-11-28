@@ -47,22 +47,42 @@ const AuthService = {
   },
 
   async _registerWithBackend(userObj, logMsg) {
-    try {
-      const resp = await fetch(`${API_BASE}/register`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(userObj)
-      });
-      const res = await resp.json();
-      if (res.success && res.user) {
-        StorageService.saveUser(res.user);
-        StorageService.setCurrentUser(res.user);
-        StorageService.addAuditLog('New Registration', `${res.user.username} (${res.user.role})`, logMsg);
+    const isLocalHost = ['localhost', '127.0.0.1'].includes(window.location.hostname);
+
+    if (isLocalHost) {
+      try {
+        const resp = await fetch(`${API_BASE}/register`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(userObj)
+        });
+        const res = await resp.json();
+        if (res.success && res.user) {
+          StorageService.saveUser(res.user);
+          StorageService.setCurrentUser(res.user);
+          StorageService.addAuditLog('New Registration', `${res.user.username} (${res.user.role})`, logMsg);
+          return res;
+        }
+        if (res && res.message) return res;
+      } catch (e) {
+        console.warn('Backend unreachable, saving registration in browser storage...');
       }
-      return res;
-    } catch (e) {
-      return { success: false, message: 'Cannot connect to Flask server on port 5000.' };
     }
+
+    const existingUsers = StorageService.getUsers();
+    const duplicate = existingUsers.find(
+      u =>
+        u.username.toLowerCase() === userObj.username.toLowerCase() ||
+        u.email.toLowerCase() === userObj.email.toLowerCase()
+    );
+    if (duplicate) {
+      return { success: false, message: 'An account with this username or email already exists.' };
+    }
+
+    StorageService.saveUser(userObj);
+    StorageService.setCurrentUser(userObj);
+    StorageService.addAuditLog('New Registration', `${userObj.username} (${userObj.role})`, `${logMsg} (Browser Demo Mode)`);
+    return { success: true, user: userObj };
   },
 
   async registerStudent(formData) {
