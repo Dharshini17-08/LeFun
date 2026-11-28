@@ -157,18 +157,20 @@
 
     document.addEventListener('DOMContentLoaded', async () => {
       AuthService.requireAuth(['contributor']);
-      await StorageService.syncSubmissions(); renderSubmissions();
+      await StorageService.syncSubmissions();
+      renderSubmissions();
     });
 
-    function filterSubmissions(status, btn) {
+    async function filterSubmissions(status, btn) {
       activeFilter = status;
       document.querySelectorAll('#submStatusTabs .nav-link').forEach(b => b.classList.remove('active'));
-      btn.classList.add('active');
-      await StorageService.syncSubmissions(); renderSubmissions();
+      if (btn) btn.classList.add('active');
+      await StorageService.syncSubmissions();
+      renderSubmissions();
     }
 
     function renderSubmissions() {
-      const all = StorageService.getSubmissions();
+      const all = StorageService.getSubmissions() || [];
       const tbody = document.getElementById('submissionsTableBody');
 
       let list = all;
@@ -191,11 +193,11 @@
         <tr>
           <td>
             <strong class="text-dark">${s.title}</strong>
-            <div class="small text-muted text-truncate" style="max-width: 280px;">${s.topic || s.chapter}</div>
+            <div class="small text-muted text-truncate" style="max-width: 280px;">${s.topic || s.chapter || ''}</div>
           </td>
           <td><span class="badge-custom badge-purple">${s.subject} • ${s.standard}</span></td>
           <td class="text-muted small">${s.type || 'Video Lesson'}</td>
-          <td class="text-muted">${s.submittedDate}</td>
+          <td class="text-muted">${s.submittedDate || ''}</td>
           <td>
             <span class="badge ${badgeStyles[s.status] || 'bg-secondary'} rounded-pill px-3 py-1">
               ${s.status}
@@ -211,7 +213,7 @@
     }
 
     function showFeedback(id) {
-      const subs = StorageService.getSubmissions();
+      const subs = StorageService.getSubmissions() || [];
       const s = subs.find(x => x.id === id);
       if (!s) return;
 
