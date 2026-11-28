@@ -131,7 +131,8 @@
   <script>
     document.addEventListener('DOMContentLoaded', async () => {
       AuthService.requireAuth(['admin']);
-      await StorageService.syncCompetitionsAndLogs(); renderLogs();
+      await StorageService.syncCompetitionsAndLogs();
+      renderLogs();
     });
 
     function renderLogs() {
@@ -141,7 +142,7 @@
 
       let filtered = logs;
       if (q) {
-        filtered = logs.filter(l => 
+        filtered = logs.filter(l =>
           l.action.toLowerCase().includes(q) ||
           l.user.toLowerCase().includes(q) ||
           (l.details && l.details.toLowerCase().includes(q))
@@ -168,13 +169,14 @@
       `).join('');
     }
 
-    function clearLogs() {
+    async function clearLogs() {
       if (confirm("Clear local audit logs buffer?")) {
         const d = StorageService.getData();
         d.auditLogs = [];
         StorageService.saveData(d);
         showToast('Logs Cleared', 'Audit log buffer emptied.', 'info');
-        await StorageService.syncCompetitionsAndLogs(); renderLogs();
+        await StorageService.syncCompetitionsAndLogs();
+        renderLogs();
       }
     }
   </script>
