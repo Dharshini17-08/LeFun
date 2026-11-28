@@ -1,237 +1,384 @@
 (function () {
   const TARGET_QUESTIONS = 20;
 
-  function cleanTopicName(subject, title) {
+  function extractTopicName(subject, title) {
     const raw = (title || subject || 'Core Concepts')
-      .replace(/Mastery Quiz|Challenge|Assessment|Quiz|\(20Q\)/gi, '')
-      .replace(/\(Class\s*\d+\)/gi, '')
+      .replace(/\b(Mastery Quiz|Challenge|Assessment|Practice Quiz|Quiz|Test)\b/gi, '')
+      .replace(/\(\s*Class\s*\d+.*?\)/gi, '')
+      .replace(/\(\s*\d+\s*Q\s*\)/gi, '')
+      .replace(/[-–—|]+/g, ' ')
+      .replace(/\s+/g, ' ')
       .trim();
     return raw || subject || 'Core Concepts';
   }
 
-  function buildSubjectTopicQuestions(subject, topic, existingQuestions = []) {
-    const subj = (subject || 'General').trim();
-    const subjLower = subj.toLowerCase();
-    const top = cleanTopicName(subj, topic);
-    const topLower = top.toLowerCase();
+  function buildTopicQuestions(subject, title, existingQuestions = []) {
+    const subj = (subject || 'General Studies').trim();
+    const topic = extractTopicName(subj, title);
+    const tLower = topic.toLowerCase();
+    const sLower = subj.toLowerCase();
 
-    const bank = [];
+    const specificBank = [];
 
-    if (subjLower.includes('math')) {
-      bank.push(
+    if (tLower.includes('linear equation')) {
+      specificBank.push(
         {
-          q: `In ${top} (${subj}), if an expression or equation is simplified step-by-step, which operation preserves equality on both sides?`,
-          opts: [
-            `Adding or subtracting the same non-zero quantity to both sides`,
-            `Multiplying only one side by a number`,
-            `Dropping negative signs during transposition`,
-            `Dividing only the constant term`
-          ],
+          q: `In the linear equation 2x + 6 = 14, what is the value of x?`,
+          opts: ['4', '10', '3', '8'],
           ans: 0,
-          exp: `Performing identical valid operations on both sides keeps the mathematical relationship equivalent in ${top}.`
+          exp: 'Subtract 6 from both sides to get 2x = 8, then divide by 2 to get x = 4.'
         },
         {
-          q: `When solving word problems on ${top}, what is the most reliable first step?`,
-          opts: [
-            `Guessing an answer from the choices`,
-            `Defining the unknown variable(s) and writing an equation/expression for ${top}`,
-            `Ignoring constraints in the problem statement`,
-            `Converting all numbers into percentages regardless of context`
-          ],
-          ans: 1,
-          exp: `Translating the ${top} condition into a clear mathematical expression sets up an accurate solution.`
-        },
-        {
-          q: `In ${top}, why is checking your final value by substituting back into the original problem important?`,
-          opts: [
-            `It verifies arithmetic and sign accuracy for ${top}`,
-            `It changes the degree of the equation`,
-            `It removes the need for units or fractions`,
-            `It makes every value an integer`
-          ],
+          q: `Which expression represents a linear equation in one variable?`,
+          opts: ['5x - 3 = 12', 'x² + 2x = 5', '2/x + 1 = 7', 'x³ - 4 = 0'],
           ans: 0,
-          exp: `Substitution confirms that the value satisfies the exact condition of ${top}.`
+          exp: 'A linear equation in one variable has the variable raised only to the first power (degree 1).'
         },
         {
-          q: `Which mistake most commonly causes errors in ${top} questions?`,
-          opts: [
-            `Simplifying like terms carefully`,
-            `Sign errors when moving terms across '=' or combining fractions/angles`,
-            `Writing steps neatly in order`,
-            `Checking whether the answer is reasonable`
-          ],
-          ans: 1,
-          exp: `Sign and rule errors during manipulation are the most frequent pitfall in ${top}.`
+          q: `Solve for y: 4y - 7 = 13.`,
+          opts: ['y = 5', 'y = 1.5', 'y = 6', 'y = 20'],
+          ans: 0,
+          exp: 'Add 7 to both sides (4y = 20) and divide by 4 (y = 5).'
+        },
+        {
+          q: `If 3(x - 2) = 15, what is x?`,
+          opts: ['7', '3', '5', '17'],
+          ans: 0,
+          exp: 'Divide by 3 to get x - 2 = 5, then add 2 so x = 7.'
+        },
+        {
+          q: `What happens to the equality 7x = 21 if both sides are divided by 7?`,
+          opts: ['It gives the equivalent equation x = 3', 'It changes the solution of x', 'It makes the equation invalid', 'It turns x into a negative number'],
+          ans: 0,
+          exp: 'Dividing both sides of an equation by the same non-zero number preserves its solution.'
+        },
+        {
+          q: `Solve: (x / 4) + 3 = 8.`,
+          opts: ['x = 20', 'x = 44', 'x = 11', 'x = 12'],
+          ans: 0,
+          exp: 'Subtract 3 so x / 4 = 5, then multiply both sides by 4 to get x = 20.'
+        },
+        {
+          q: `A number increased by 9 equals 25. Which linear equation models this?`,
+          opts: ['n + 9 = 25', '9n = 25', '25 - n = 9', 'n / 9 = 25'],
+          ans: 0,
+          exp: '"Increased by 9" translates to adding 9 to the unknown variable n.'
+        },
+        {
+          q: `If 5x + 4 = 2x + 16, what is x?`,
+          opts: ['4', '12', '6', '2'],
+          ans: 0,
+          exp: 'Subtract 2x from both sides (3x + 4 = 16), subtract 4 (3x = 12), and divide by 3 (x = 4).'
         }
       );
-    } else if (subjLower.includes('science')) {
-      bank.push(
+    } else if (tLower.includes('light') || tLower.includes('reflection')) {
+      specificBank.push(
         {
-          q: `In ${top} (${subj}), which scientific principle or observation best explains how the phenomenon behaves?`,
+          q: `According to the laws of reflection, how does the angle of incidence compare to the angle of reflection?`,
           opts: [
-            `Observable physical/biological laws governing ${top} under stated conditions`,
-            `Arbitrary changes with no repeatable cause`,
-            `Violation of conservation and structural rules`,
-            `Behavior independent of medium, structure, or interacting factors`
+            'Angle of incidence equals the angle of reflection',
+            'Angle of reflection is always twice the angle of incidence',
+            'Angle of incidence is always 90°',
+            'They are unrelated on smooth surfaces'
           ],
           ans: 0,
-          exp: `Scientific concepts like ${top} follow repeatable laws and observable mechanisms.`
+          exp: 'The first law of reflection states that ∠i = ∠r (measured from the normal).'
         },
         {
-          q: `In an experiment or lab observation related to ${top}, why are controlled variables essential?`,
+          q: `Where is the normal line drawn when measuring angles of reflection?`,
           opts: [
-            `They ensure changes in the result come from the factor being tested in ${top}`,
-            `They prevent anyone from recording measurements`,
-            `They replace the need for a hypothesis`,
-            `They make all readings identical automatically`
+            'Perpendicular (90°) to the reflecting surface at the point of incidence',
+            'Parallel to the incident ray',
+            'Along the mirror surface itself',
+            'Only behind a plane mirror'
           ],
           ans: 0,
-          exp: `Controlling other variables isolates the true effect of ${top}.`
+          exp: 'The normal is an imaginary line perpendicular to the surface at the point where the ray strikes.'
         },
         {
-          q: `How does understanding structure or properties help in ${top}?`,
+          q: `What type of image is formed by a plane mirror?`,
           opts: [
-            `Structure and properties directly determine function and behavior in ${top}`,
-            `Structure never relates to function in ${subj}`,
-            `Properties only matter in theory, never in observation`,
-            `They only apply when temperature is zero`
+            'Virtual, erect, and laterally inverted',
+            'Real, inverted, and smaller',
+            'Real and magnified',
+            'Inverted and uninverted sideways'
           ],
           ans: 0,
-          exp: `In ${subj}, functional behavior in ${top} is closely tied to underlying structure and properties.`
+          exp: 'A plane mirror forms a virtual, upright image of the same size with left-right (lateral) inversion.'
         },
         {
-          q: `Which real-world example is most directly connected to ${top}?`,
+          q: `Regular (specular) reflection occurs primarily on which type of surface?`,
           opts: [
-            `A practical situation demonstrating the rules or processes of ${top}`,
-            `An unrelated topic with no link to ${top}`,
-            `A fictional rule outside ${subj}`,
-            `An unverified rumor without evidence`
+            'Smooth, polished surfaces like a mirror or still water',
+            'Rough, uneven walls or unpolished wood',
+            'Opaque fabrics with heavy folds',
+            'Crushed paper'
           ],
           ans: 0,
-          exp: `Connecting ${top} to real-world examples reinforces conceptual understanding.`
+          exp: 'Parallel rays striking a smooth surface reflect in a single parallel direction.'
+        },
+        {
+          q: `What causes diffused (irregular) reflection?`,
+          opts: [
+            'Irregularities on a rough surface scattering reflected rays in different directions',
+            'Light traveling faster than in a vacuum',
+            'Failure of the laws of reflection at each micro-surface',
+            'Absence of a light source'
+          ],
+          ans: 0,
+          exp: 'Each ray still obeys ∠i = ∠r locally, but surface roughness scatters rays in many directions.'
+        },
+        {
+          q: `If an object is placed 15 cm in front of a plane mirror, how far behind the mirror does the image appear?`,
+          opts: ['15 cm', '30 cm', '7.5 cm', '0 cm'],
+          ans: 0,
+          exp: 'In a plane mirror, image distance behind the mirror equals object distance in front of it.'
         }
       );
-    } else if (subjLower.includes('english')) {
-      bank.push(
+    } else if (tLower.includes('active') || tLower.includes('passive') || tLower.includes('voice')) {
+      specificBank.push(
         {
-          q: `In ${top} (${subj}), which choice demonstrates the clearest and most grammatically accurate usage?`,
+          q: `In active voice, what role does the grammatical subject play?`,
           opts: [
-            `A sentence that follows the standard rule for ${top} with matching tense and agreement`,
-            `A fragment missing a finite verb with mismatched number`,
-            `A sentence with contradictory tense markers for no reason`,
-            `Random punctuation inserted mid-phrase`
+            'The subject performs the action expressed by the verb',
+            'The subject always receives the action',
+            'The sentence has no verb',
+            'The object becomes the main verb'
           ],
           ans: 0,
-          exp: `Proper application of ${top} keeps grammar, agreement, and meaning clear.`
+          exp: 'Active voice highlights the doer of the action as the subject (Subject + Verb + Object).'
         },
         {
-          q: `When applying ${top} to rewrite or analyze a sentence, what should you check first?`,
+          q: `Which sentence is written in passive voice?`,
           opts: [
-            `The subject, verb/action, and intended meaning required by ${top}`,
-            `Only the length of the longest word`,
-            `Whether every word starts with the same letter`,
-            `Removing punctuation marks completely`
+            'The letter was written by Meera.',
+            'Meera wrote the letter.',
+            'Meera is posting a letter.',
+            'Who wrote the letter?'
           ],
           ans: 0,
-          exp: `Identifying the core grammatical roles ensures ${top} preserves the original meaning.`
+          exp: '"Was written by Meera" uses a form of "be" + past participle with the receiver as subject.'
         },
         {
-          q: `Why does mastering ${top} improve writing and reading comprehension in ${subj}?`,
+          q: `Convert to passive voice: "The gardener waters the plants."`,
           opts: [
-            `It clarifies emphasis, structure, and relationships between ideas in ${top}`,
-            `It forces writers to use obscure jargon`,
-            `It eliminates sentence structure`,
-            `It applies only to poetry`
+            'The plants are watered by the gardener.',
+            'The plants were watering the gardener.',
+            'The gardener is watered by plants.',
+            'The plants had water by gardener.'
           ],
           ans: 0,
-          exp: `Using ${top} accurately makes sentences clearer and more effective.`
+          exp: 'Simple present active ("waters") becomes "are + past participle (watered)" in passive voice.'
         },
         {
-          q: `Which error should you avoid when working with ${top}?`,
+          q: `Convert to active voice: "The project was completed by the team."`,
           opts: [
-            `Matching subject number/person and keeping consistent structure`,
-            `Altering the intended meaning or breaking subject-verb agreement during ${top}`,
-            `Reading the full sentence before choosing an answer`,
-            `Checking context clues around the blank`
+            'The team completed the project.',
+            'The project completed the team.',
+            'The team is completing the project.',
+            'Completed was the project by team.'
           ],
-          ans: 1,
-          exp: `Changing intended meaning or breaking agreement is a common pitfall in ${top}.`
+          ans: 0,
+          exp: 'Move the agent ("the team") to the subject position with simple past active ("completed").'
+        },
+        {
+          q: `Which verb form is always used as the main verb in a passive voice clause?`,
+          opts: [
+            'Past participle (V3) preceded by an appropriate form of "be"',
+            'Base infinitive without "to"',
+            'Present participle (-ing) alone',
+            'Comparative adjective'
+          ],
+          ans: 0,
+          exp: 'Passive constructions pair a form of "to be" (is, are, was, were, been, being) with the past participle.'
         }
       );
-    } else {
-      bank.push(
+    } else if (tLower.includes('resource') || tLower.includes('sustainable')) {
+      specificBank.push(
         {
-          q: `In ${top} (${subj}), what is a key factor to consider when analyzing its impact or importance?`,
+          q: `What is the central goal of sustainable development regarding resources?`,
           opts: [
-            `How ${top} interacts with people, environment, resources, or historical context`,
-            `Treating ${top} in complete isolation from society`,
-            `Ignoring cause-and-effect relationships`,
-            `Assuming conditions never change over time`
+            'Meeting present needs without compromising future generations’ ability to meet their own needs',
+            'Using all non-renewable resources as quickly as possible',
+            'Stopping all economic and educational activity',
+            'Treating resources as unlimited with zero conservation'
           ],
           ans: 0,
-          exp: `${subj} topics like ${top} are best understood through context, cause, and impact.`
+          exp: 'Sustainable development balances current human needs with long-term ecological and resource availability.'
         },
         {
-          q: `Why is sustainable or balanced management relevant to ${top} in ${subj}?`,
-          opts: [
-            `It balances present needs with long-term availability and stability in ${top}`,
-            `It encourages exhausting limited resources immediately`,
-            `It ignores future consequences`,
-            `It applies only to a single day`
-          ],
+          q: `Which of the following is a renewable resource when managed properly?`,
+          opts: ['Solar energy', 'Coal', 'Petroleum', 'Natural gas'],
           ans: 0,
-          exp: `Balanced management supports long-term continuity in ${top}.`
+          exp: 'Solar energy is naturally replenished on a human timescale, unlike fossil fuels.'
         },
         {
-          q: `When studying ${top}, how do maps, timelines, data, or real cases help?`,
+          q: `What turns a physical substance into a "resource"?`,
           opts: [
-            `They show patterns, distribution, and real outcomes connected to ${top}`,
-            `They replace factual evidence with guesswork`,
-            `They hide regional differences`,
-            `They make every event happen simultaneously`
+            'Utility or value along with technology/accessibility to satisfy human needs',
+            'Being found only underground',
+            'Having a high market price alone',
+            'Being non-recyclable'
           ],
           ans: 0,
-          exp: `Evidence and examples clarify how ${top} operates in practice.`
+          exp: 'Utility and usability give substances value as resources.'
         },
         {
-          q: `Which approach best answers analytical questions on ${top}?`,
+          q: `Which practice best supports sustainable resource use in daily life?`,
           opts: [
-            `Identifying the core issue, relevant facts, and consequence of ${top}`,
-            `Picking an extreme statement without checking facts`,
-            `Confusing unrelated chapters`,
-            `Skipping the question's main focus`
+            'Reducing waste, reusing items, and recycling materials',
+            'Leaving taps and lights on continuously',
+            'Discarding usable electronics without recycling',
+            'Over-extracting groundwater'
           ],
           ans: 0,
-          exp: `Focusing on core facts and consequences leads to accurate answers on ${top}.`
+          exp: 'Reducing, reusing, and recycling lower extraction pressure and waste.'
         }
       );
     }
 
-    const combined = existingQuestions.map((item, idx) => ({
-      id: item.id || `q_${idx + 1}`,
-      question: item.question || `Question ${idx + 1} on ${top} (${subj})`,
-      options: Array.isArray(item.options) && item.options.length === 4
-        ? item.options
-        : ['Option A', 'Option B', 'Option C', 'Option D'],
-      correctAnswer: typeof item.correctAnswer === 'number' ? item.correctAnswer : 0,
-      explanation: item.explanation || `Focus on ${top} within ${subj}.`
-    }));
+    const generalTopicBank = [
+      {
+        q: `In ${topic} (${subj}), which concept or rule is most central to solving standard questions on this topic?`,
+        opts: [
+          `Applying the core definition and rule of ${topic} accurately to the given case`,
+          `Ignoring given conditions and rules of ${topic}`,
+          `Applying a formula from an unrelated subject without checking validity`,
+          `Guessing without reading the problem statement`
+        ],
+        ans: 0,
+        exp: `Questions on ${topic} test whether you can apply its core definition and rules correctly.`
+      },
+      {
+        q: `When studying ${topic} in ${subj}, why is breaking a problem into smaller steps helpful?`,
+        opts: [
+          `It keeps intermediate values and rules organized and reduces mistakes in ${topic}`,
+          `It makes simple problems longer for no reason`,
+          `It removes the need to check units or conditions`,
+          `It changes the final answer every time`
+        ],
+        ans: 0,
+        exp: `Step-by-step reasoning makes errors in ${topic} easier to spot and avoid.`
+      },
+      {
+        q: `Which statement best describes how to verify an answer for a question on ${topic}?`,
+        opts: [
+          `Re-check the step against the rule/condition of ${topic} and confirm units or meaning`,
+          `Assume the first option is always correct`,
+          `Skip checking negative signs or constraints`,
+          `Pick the longest option`
+        ],
+        ans: 0,
+        exp: `Verifying against the rules and constraints of ${topic} ensures accuracy.`
+      },
+      {
+        q: `How does ${topic} connect to broader concepts in ${subj}?`,
+        opts: [
+          `It builds foundational skills/knowledge used in more advanced ${subj} topics`,
+          `It has no connection to any other concept in ${subj}`,
+          `It only applies to one isolated example`,
+          `It replaces basic arithmetic or reading skills`
+        ],
+        ans: 0,
+        exp: `Mastering ${topic} supports later topics across ${subj}.`
+      },
+      {
+        q: `What is a common error students make when answering questions on ${topic}?`,
+        opts: [
+          `Overlooking key wording, signs, or conditions specific to ${topic}`,
+          `Reading the question carefully before selecting an choice`,
+          `Checking intermediate steps`,
+          `Reviewing the explanation after a practice attempt`
+        ],
+        ans: 0,
+        exp: `Careful reading of conditions and signs prevents common mistakes in ${topic}.`
+      },
+      {
+        q: `In ${subj}, if two choices look similar on a ${topic} question, how should you decide?`,
+        opts: [
+          `Compare each choice directly against the exact rule or definition of ${topic}`,
+          `Choose at random`,
+          `Eliminate the right answer first`,
+          `Ignore the question's specific requirement`
+        ],
+        ans: 0,
+        exp: `Matching each option against the exact rule of ${topic} distinguishes the right answer from distractors.`
+      },
+      {
+        q: `Why is practicing varied examples of ${topic} important before an assessment?`,
+        opts: [
+          `It helps recognize how ${topic} appears in different question formats`,
+          `It guarantees memorizing only one exact number`,
+          `It makes reading questions unnecessary`,
+          `It changes ${sLower} rules`
+        ],
+        ans: 0,
+        exp: `Practicing varied examples of ${topic} builds flexibility across different question styles.`
+      },
+      {
+        q: `Which habit improves retention when revising ${topic} in ${subj}?`,
+        opts: [
+          `Summarizing key rules of ${topic} in your own words and testing yourself`,
+          `Rereading passively without recalling key points`,
+          `Skipping explanations for missed questions`,
+          `Studying only when distracted`
+        ],
+        ans: 0,
+        exp: `Active recall and concise summaries strengthen memory of ${topic}.`
+      }
+    ];
 
-    let i = combined.length;
-    while (combined.length < TARGET_QUESTIONS) {
-      const item = bank[i % bank.length];
-      const round = Math.floor(i / bank.length) + 1;
-      combined.push({
-        id: `q_${subjLower.replace(/[^a-z0-9]/g, '')}_${i + 1}`,
-        question: `Q${combined.length + 1} [${subj} — ${top}, Set ${round}]: ${item.q}`,
-        options: item.options,
-        correctAnswer: item.ans,
-        explanation: item.exp
+    const pool = [...specificBank, ...generalTopicBank];
+    const output = [];
+
+    const normalizedExisting = Array.isArray(existingQuestions) ? existingQuestions : [];
+    normalizedExisting.forEach((item, idx) => {
+      if (output.length < TARGET_QUESTIONS && item && item.question) {
+        output.push({
+          id: item.id || `q_${idx + 1}`,
+          question: item.question,
+          options: Array.isArray(item.options) && item.options.length === 4
+            ? item.options
+            : ['Option A', 'Option B', 'Option C', 'Option D'],
+          correctAnswer: typeof item.correctAnswer === 'number' ? item.correctAnswer : 0,
+          explanation: item.explanation || `Concept review for ${topic} (${subj}).`
+        });
+      }
+    });
+
+    let cursor = 0;
+    while (output.length < TARGET_QUESTIONS) {
+      const entry = pool[cursor % pool.length];
+      const cycle = Math.floor(cursor / pool.length);
+      const qNum = output.length + 1;
+      const suffix = cycle > 0 ? ` (Practice #${qNum})` : '';
+      output.push({
+        id: `q_${qNum}`,
+        question: `${entry.q}${suffix}`,
+        options: [...entry.opts],
+        correctAnswer: entry.ans,
+        explanation: entry.exp
       });
-      i++;
+      cursor++;
     }
 
-    return combined;
+    return output;
+  }
+
+  function ensureQuizHas20(quiz) {
+    if (!quiz || typeof quiz !== 'object') return quiz;
+    const subject = quiz.subject || 'General Studies';
+    const topic = extractTopicName(subject, quiz.title);
+    const qs = Array.isArray(quiz.questions) ? quiz.questions : [];
+    if (qs.length < TARGET_QUESTIONS) {
+      return {
+        ...quiz,
+        durationSeconds: Math.max(Number(quiz.durationSeconds) || 0, 1200),
+        xpReward: Math.max(Number(quiz.xpReward) || 0, 200),
+        questions: buildTopicQuestions(subject, topic, qs)
+      };
+    }
+    return quiz;
   }
 
   function upgradeAllQuizzesTo20() {
@@ -240,24 +387,38 @@
     if (!data || !Array.isArray(data.quizzes)) return;
 
     let changed = false;
-    data.quizzes = data.quizzes.map((quiz) => {
-      const currentQs = Array.isArray(quiz.questions) ? quiz.questions : [];
-      if (currentQs.length < TARGET_QUESTIONS) {
-        changed = true;
-        const subject = quiz.subject || 'General';
-        const topic = cleanTopicName(subject, quiz.title);
-        return {
-          ...quiz,
-          durationSeconds: Math.max(quiz.durationSeconds || 0, 1200),
-          xpReward: Math.max(quiz.xpReward || 0, 200),
-          questions: buildSubjectTopicQuestions(subject, topic, currentQs)
-        };
-      }
-      return quiz;
+    data.quizzes = data.quizzes.map((q) => {
+      const lenBefore = Array.isArray(q.questions) ? q.questions.length : 0;
+      const upgraded = ensureQuizHas20(q);
+      const lenAfter = Array.isArray(upgraded.questions) ? upgraded.questions.length : 0;
+      if (lenAfter !== lenBefore) changed = true;
+      return upgraded;
     });
 
     if (changed) {
       StorageService.saveData(data);
+    }
+  }
+
+  function patchStorageGetters() {
+    if (typeof StorageService === 'undefined') return;
+
+    if (typeof StorageService.getQuizById === 'function' && !StorageService._quiz20WrappedById) {
+      const origGetQuizById = StorageService.getQuizById.bind(StorageService);
+      StorageService.getQuizById = function (id) {
+        const quiz = origGetQuizById(id);
+        return ensureQuizHas20(quiz);
+      };
+      StorageService._quiz20WrappedById = true;
+    }
+
+    if (typeof StorageService.getQuizzes === 'function' && !StorageService._quiz20WrappedAll) {
+      const origGetQuizzes = StorageService.getQuizzes.bind(StorageService);
+      StorageService.getQuizzes = function () {
+        const list = origGetQuizzes();
+        return Array.isArray(list) ? list.map(ensureQuizHas20) : list;
+      };
+      StorageService._quiz20WrappedAll = true;
     }
   }
 
@@ -278,12 +439,17 @@
         })
       });
       const res = await resp.json();
-      if (res.success && res.quiz && Array.isArray(res.quiz.questions) && res.quiz.questions.length > 0) {
-        res.quiz.questions = buildSubjectTopicQuestions(cleanSubject, cleanTopic, res.quiz.questions);
-        return res.quiz;
+      if (res && res.success && res.quiz) {
+        const merged = ensureQuizHas20({
+          ...res.quiz,
+          subject: res.quiz.subject || cleanSubject,
+          standard: res.quiz.standard || cleanStandard,
+          title: res.quiz.title || `${cleanTopic} (${cleanSubject} - 20Q)`
+        });
+        return merged;
       }
     } catch (err) {
-      console.warn('Using subject/topic question bank fallback:', err);
+      console.warn('Using topic question bank fallback:', err);
     }
 
     return {
@@ -293,16 +459,21 @@
       standard: cleanStandard,
       durationSeconds: 1200,
       xpReward: 200,
-      questions: buildSubjectTopicQuestions(cleanSubject, cleanTopic, [])
+      questions: buildTopicQuestions(cleanSubject, cleanTopic, [])
     };
   }
 
   window.LeFunQuiz20 = {
     upgradeAllQuizzesTo20,
-    generateAI20Quiz
+    generateAI20Quiz,
+    ensureQuizHas20
   };
 
+  patchStorageGetters();
+  upgradeAllQuizzesTo20();
+
   document.addEventListener('DOMContentLoaded', () => {
+    patchStorageGetters();
     upgradeAllQuizzesTo20();
   });
 })();
