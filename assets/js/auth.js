@@ -1,133 +1,170 @@
-const API_BASE = 'http://127.0.0.1:5000/api';
+/**
+ * LeFun Learning Platform - Authentication & Role Guard Service
+ * Supports full-stack Flask + MySQL authentication with automatic fallback
+ * when running on static hosting (e.g., Vercel without a live backend).
+ */
 
 const AuthService = {
+  getApiBase() {
+    if (window.location.hostname === '127.0.0.1' || window.location.hostname === 'localhost') {
+      return 'http://127.0.0.1:5000/api';
+    }
+    return window.LEFUN_API_URL || '';
+  },
+
+  async login(identifier, password, selectedRole = '') {
+    const cleanIdent = String(identifier || '').trim();
+    const cleanPass = String(password || '').trim();
+    const cleanRole = String(selectedRole || '').trim().toLowerCase();
+
+    if (!cleanIdent || !cleanPass) {
+      return { success: false, message: 'Please enter both username/email and password.' };
+    }
+
+    const apiBase = this.getApiBase();
+
+    // 1. Try Flask + MySQL Backend API first if configured / local
+    if (apiBase) {
+      try {
+        const resp = await fetch(`${apiBase}/login`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            identifier: cleanIdent,
+            password: cleanPass,
+            role: cleanRole
+          })
+        });
+
+        if (resp.ok) {
+          const data = await resp.json();
+          if (data.success && data.user) {
+            StorageService.saveUser(data.user);
+            StorageService.setCurrentUser(data.user);
+            return { success: true, user: data.user };
+          }
+          return { success: false, message: data.message || 'Login failed.' };
+        } else if (resp.status === 401 || resp.status === 403) {
+          const errData = await resp.json().catch(() => ({}));
+          return { success: false, message: errData.message || 'Invalid credentials or wrong role.' };
+        }
+      } catch (err) {
+        console.warn('Backend API unreachable, falling back to local user store:', err.message);
+      }
+    }
+
+    // 2. Fallback: Authenticate against StorageService / DEFAULT_DATA users (works on Vercel)
+    const users = StorageService.getUsers();
+    const matched = users.find(u =>
+      (u.username && u.username.toLowerCase() === cleanIdent.toLowerCase()) ||
+      (u.email && u.email.toLowerCase() === cleanIdent.toLowerCase())
+    );
+
+    if (!matched) {
+      return { success: false, message: 'User not found. Please check your username or register.' };
+    }
+
+    if (matched.password && matched.password !== cleanPass) {
+      return { success: false, message: 'Incorrect password.' };
+    }
+
+    if (cleanRole && matched.role && matched.role.toLowerCase() !== cleanRole) {
+      return {
+        success: false,
+        message: `This account is registered as '${matched.role}'. Please select the '${matched.role}' role card above.`
+      };
+    }
+
+    StorageService.setCurrentUser(matched);
+    return { success: true, user: matched };
+  },
+
+  async register(userPayload) {
+    const apiBase = this.getApiBase();
+
+    if (apiBase) {
+      try {
+        const resp = await fetch(`${apiBase}/register`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(userPayload)
+        });
+        if (resp.ok) {
+          const data = await resp.json();
+          if (data.success && data.user) {
+            StorageService.saveUser(data.user);
+            StorageService.setCurrentUser(data.user);
+            return { success: true, user: data.user };
+          }
+        } else if (resp.status === 400 || resp.status === 409) {
+          const errData = await resp.json().catch(() => ({}));
+          return { success: false, message: errData.message || 'Registration failed.' };
+        }
+      } catch (err) {
+        console.warn('Backend register unreachable, saving locally:', err.message);
+      }
+    }
+
+    // Fallback local registration
+    const existing = StorageService.getUserByUsername(userPayload.username || userPayload.email);
+    if (existing) {
+      return { success: false, message: 'Username or email is already registered.' };
+    }
+
+    const newUser = {
+      id: 'usr_' + Date.now(),
+      xp: 0,
+      streak: 1,
+      badges: [],
+      completedActivities: [],
+      quizHistory: [],
+      avatar: `../assets/images/avatar-${userPayload.role || 'student'}.svg`,
+      ...userPayload
+    };
+    StorageService.saveUser(newUser);
+    StorageService.setCurrentUser(newUser);
+    return { success: true, user: newUser };
+  },
+
+  redirectToDashboard(role) {
+    const r = String(role || '').toLowerCase();
+    const isSubDir =
+      window.location.pathname.includes('/student/') ||
+      window.location.pathname.includes('/parent/') ||
+      window.location.pathname.includes('/contributor/') ||
+      window.location.pathname.includes('/admin/') ||
+      window.location.pathname.includes('/competitions/');
+    const prefix = isSubDir ? '../' : '';
+
+    const routes = {
+      student: `${prefix}student/dashboard.html`,
+      parent: `${prefix}parent/dashboard.html`,
+      contributor: `${prefix}contributor/dashboard.html`,
+      admin: `${prefix}admin/dashboard.html`
+    };
+    window.location.href = routes[r] || `${prefix}student/dashboard.html`;
+  },
+
   requireAuth(allowedRoles = []) {
     const user = StorageService.getCurrentUser();
-    if (!user) { window.location.href = '../login.html'; return null; }
+    const isSubDir =
+      window.location.pathname.includes('/student/') ||
+      window.location.pathname.includes('/parent/') ||
+      window.location.pathname.includes('/contributor/') ||
+      window.location.pathname.includes('/admin/') ||
+      window.location.pathname.includes('/competitions/');
+    const loginPath = isSubDir ? '../login.html' : 'login.html';
+
+    if (!user) {
+      window.location.href = loginPath;
+      return null;
+    }
+
     if (allowedRoles.length > 0 && !allowedRoles.includes(user.role)) {
-      alert(`Access Restricted: This portal is for ${allowedRoles.join('/')} only. Redirecting...`);
       this.redirectToDashboard(user.role);
       return null;
     }
+
     return user;
-  },
-
-  redirectToDashboard(role, isRoot = false) {
-    const map = { student: 'student/dashboard.html', parent: 'parent/dashboard.html', contributor: 'contributor/dashboard.html', admin: 'admin/dashboard.html' };
-    const path = map[role] || 'login.html';
-    window.location.href = isRoot ? path : '../' + path;
-  },
-
-  async login(usernameOrEmail, password, selectedRole) {
-    const cleanIdentifier = (usernameOrEmail || '').trim();
-    const cleanPassword = (password || '').trim();
-    try {
-      const resp = await fetch(`${API_BASE}/login`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ identifier: cleanIdentifier, password: cleanPassword, role: selectedRole })
-      });
-      const res = await resp.json();
-      if (res.success && res.user) {
-        StorageService.setCurrentUser(res.user);
-        StorageService.addAuditLog('User Login', `${res.user.username} (${res.user.role})`, 'Logged in via MySQL');
-        return res;
-      }
-      if (resp.status === 403) return res;
-    } catch (e) {
-      console.warn('Backend unreachable, checking local demo users...');
-    }
-    const users = StorageService.getUsers();
-    const matchedUser = users.find(u => (u.username.toLowerCase() === cleanIdentifier.toLowerCase() || u.email.toLowerCase() === cleanIdentifier.toLowerCase()) && u.password === cleanPassword);
-    if (!matchedUser) return { success: false, message: 'Invalid username/email or password.' };
-    if (selectedRole && matchedUser.role !== selectedRole) return { success: false, message: `This account is registered as '${matchedUser.role}'. Please select the '${matchedUser.role}' role card above.` };
-    StorageService.setCurrentUser(matchedUser);
-    StorageService.addAuditLog('User Login', `${matchedUser.username} (${matchedUser.role})`, 'Logged in successfully');
-    return { success: true, user: matchedUser };
-  },
-
-  async _registerWithBackend(userObj, logMsg) {
-    const isLocalHost = ['localhost', '127.0.0.1'].includes(window.location.hostname);
-
-    if (isLocalHost) {
-      try {
-        const resp = await fetch(`${API_BASE}/register`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(userObj)
-        });
-        const res = await resp.json();
-        if (res.success && res.user) {
-          StorageService.saveUser(res.user);
-          StorageService.setCurrentUser(res.user);
-          StorageService.addAuditLog('New Registration', `${res.user.username} (${res.user.role})`, logMsg);
-          return res;
-        }
-        if (res && res.message) return res;
-      } catch (e) {
-        console.warn('Backend unreachable, saving registration in browser storage...');
-      }
-    }
-
-    const existingUsers = StorageService.getUsers();
-    const duplicate = existingUsers.find(
-      u =>
-        u.username.toLowerCase() === userObj.username.toLowerCase() ||
-        u.email.toLowerCase() === userObj.email.toLowerCase()
-    );
-    if (duplicate) {
-      return { success: false, message: 'An account with this username or email already exists.' };
-    }
-
-    StorageService.saveUser(userObj);
-    StorageService.setCurrentUser(userObj);
-    StorageService.addAuditLog('New Registration', `${userObj.username} (${userObj.role})`, `${logMsg} (Browser Demo Mode)`);
-    return { success: true, user: userObj };
-  },
-
-  async registerStudent(formData) {
-    const newStudent = { id: 'usr_student_' + Date.now(), username: formData.username.trim(), email: formData.email.trim(), password: formData.password, role: 'student', fullName: formData.fullName.trim(), school: formData.schoolName.trim(), standard: formData.standard || 'Class 8', parentMobile: formData.parentMobile.trim(), avatar: 'assets/images/avatar-student.svg', xp: 100, streak: 1, lastActiveDate: new Date().toISOString().split('T')[0], badges: ['first_lesson'], completedActivities: [], quizHistory: [] };
-    return await this._registerWithBackend(newStudent, `Registered from ${newStudent.school}`);
-  },
-
-  async registerParent(formData) {
-    const newParent = { id: 'usr_parent_' + Date.now(), username: formData.username.trim(), email: formData.email.trim(), password: formData.password, role: 'parent', fullName: formData.fullName.trim(), mobile: formData.mobile.trim(), avatar: 'assets/images/avatar-parent.svg', linkedStudentUsername: 'alex', notificationsCount: 1 };
-    return await this._registerWithBackend(newParent, 'Parent registered successfully');
-  },
-
-  async registerContributor(formData) {
-    const newContributor = { id: 'usr_contributor_' + Date.now(), username: formData.username.trim(), email: formData.email.trim(), password: formData.password, role: 'contributor', fullName: formData.fullName.trim(), qualification: formData.qualification.trim(), mobile: formData.mobile.trim(), avatar: 'assets/images/avatar-contributor.svg', totalUploads: 0, approvedUploads: 0, pendingUploads: 0, totalViews: 0, rating: 5.0 };
-    return await this._registerWithBackend(newContributor, 'Contributor registered successfully');
-  },
-
-  requestPasswordReset(email) {
-    const users = StorageService.getUsers();
-    const user = users.find(u => u.email.toLowerCase() === email.trim().toLowerCase());
-    if (!user) return { success: false, message: 'No registered user found with this email address.' };
-    const otpCode = '4829';
-    sessionStorage.setItem('lefun_reset_email', user.email);
-    sessionStorage.setItem('lefun_reset_otp', otpCode);
-    return { success: true, otp: otpCode, email: user.email };
-  },
-
-  verifyResetOTP(enteredOTP) {
-    const correctOTP = sessionStorage.getItem('lefun_reset_otp') || '4829';
-    if (enteredOTP.trim() === correctOTP) { sessionStorage.setItem('lefun_otp_verified', 'true'); return { success: true }; }
-    return { success: false, message: 'Invalid verification code. Please check and try again.' };
-  },
-
-  updatePassword(newPassword) {
-    const email = sessionStorage.getItem('lefun_reset_email');
-    if (!email) return { success: false, message: 'Password reset session expired. Please start over.' };
-    const users = StorageService.getUsers();
-    const user = users.find(u => u.email.toLowerCase() === email.toLowerCase());
-    if (!user) return { success: false, message: 'User not found.' };
-    user.password = newPassword;
-    StorageService.saveUser(user);
-    sessionStorage.removeItem('lefun_reset_email');
-    sessionStorage.removeItem('lefun_reset_otp');
-    sessionStorage.removeItem('lefun_otp_verified');
-    StorageService.addAuditLog('Password Reset', user.username, 'Password was updated successfully');
-    return { success: true };
   }
 };

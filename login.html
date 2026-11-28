@@ -28,7 +28,7 @@
       <p class="auth-subtitle">Learn, play and grow together</p>
     </div>
 
-    <!-- Role Selection Grid (Strictly following the approved screenshot) -->
+    <!-- Role Selection Grid -->
     <div class="role-grid" id="roleGrid">
       <div class="role-option active" data-role="student" onclick="selectRole('student')">
         <div class="role-option-icon">
@@ -127,9 +127,9 @@
       </div>
     </form>
 
-    <!-- Quick Demo Logins Box -->
+    <!-- Quick Account Switch Box -->
     <div class="demo-accounts-pill-box">
-      <span><i class="fa-solid fa-wand-magic-sparkles me-1 text-warning"></i> 1-Click Demo Login</span>
+      <span><i class="fa-solid fa-wand-magic-sparkles me-1 text-warning"></i> 1-Click Quick Fill</span>
       <div class="demo-buttons-group">
         <button type="button" class="demo-fill-btn" onclick="quickFill('student')">👨‍🎓 Student (Alex)</button>
         <button type="button" class="demo-fill-btn" onclick="quickFill('parent')">👨‍👧 Parent (Robert)</button>
@@ -148,10 +148,21 @@
   <script>
     let currentSelectedRole = 'student';
 
+    function notifyUser(title, message, type = 'info') {
+      if (typeof showToast === 'function') {
+        showToast(title, message, type);
+      } else {
+        alert(`${title}: ${message}`);
+      }
+    }
+
     function selectRole(role) {
       currentSelectedRole = role;
       document.querySelectorAll('.role-option').forEach(el => {
-        el.classList.toggle('active', el.dataset.role === role);
+        const isMatch = el.dataset.role === role;
+        el.classList.toggle('active', isMatch);
+        const radio = el.querySelector('input[type="radio"]');
+        if (radio) radio.checked = isMatch;
       });
       const labels = {
         student: 'Entering as Student',
@@ -197,26 +208,33 @@
           passField.value = 'admin123';
           break;
       }
-      showToast('Autofilled', `Credentials filled for demo ${role}. Click Login!`, 'info');
+      notifyUser('Autofilled', `Credentials filled for ${role}. Click Login!`, 'info');
     }
 
     async function handleLogin(e) {
       e.preventDefault();
+      const loginBtn = document.getElementById('loginBtn');
       const userVal = document.getElementById('username').value.trim();
       const passVal = document.getElementById('password').value.trim();
 
-      const result = await AuthService.login(userVal, passVal, currentSelectedRole);
-      if (result.success) {
-        showToast('Login Successful', `Welcome back, ${result.user.fullName}! Redirecting...`, 'success');
-        setTimeout(() => {
-          AuthService.redirectToDashboard(result.user.role, true);
-        }, 800);
-      } else {
-        showToast('Login Failed', result.message, 'error');
+      if (loginBtn) loginBtn.disabled = true;
+      try {
+        const result = await AuthService.login(userVal, passVal, currentSelectedRole);
+        if (result.success) {
+          notifyUser('Login Successful', `Welcome back, ${result.user.fullName || result.user.username}! Redirecting...`, 'success');
+          setTimeout(() => {
+            AuthService.redirectToDashboard(result.user.role, true);
+          }, 500);
+        } else {
+          notifyUser('Login Failed', result.message || 'Invalid credentials.', 'error');
+        }
+      } catch (err) {
+        notifyUser('Login Error', err.message || 'Unable to sign in.', 'error');
+      } finally {
+        if (loginBtn) loginBtn.disabled = false;
       }
     }
 
-    // Auto-select role if passed in query param ?role=...
     document.addEventListener('DOMContentLoaded', () => {
       const params = new URLSearchParams(window.location.search);
       const queryRole = params.get('role');
